@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block page_title %}{{ dashboard_role }}{% endblock %}
+{% block page_subtitle %}Classes, attendance, homework and student support{% endblock %}
+{% block content %}
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+  <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+    <div class="text-xs uppercase text-slate-500">Teaching Assignments</div>
+    <div class="text-2xl font-semibold text-slate-800 mt-1">{{ teaching_assignments|length }}</div>
+    <div class="text-xs text-slate-500">{{ student_count }} students across all sections</div>
+  </div>
+  <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+    <div class="text-xs uppercase text-slate-500">Homeroom Sections</div>
+    <div class="text-2xl font-semibold text-slate-800 mt-1">{{ sections|length }}</div>
+    <div class="text-xs text-slate-500">As class teacher</div>
+  </div>
+  <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+    <div class="text-xs uppercase text-slate-500">Homework Pending</div>
+    <div class="text-2xl font-semibold text-slate-800 mt-1">{{ homework_pending }}</div>
+    <div class="text-xs text-slate-500">Unfinished homework assignments</div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3">My Teaching Assignments</h3>
+    <div class="space-y-2">
+      {% for t in teaching_assignments %}
+      <div class="flex items-center justify-between border-b border-slate-100 py-2">
+        <div>
+          <div class="font-medium text-slate-800">{{ t.subject.name }}</div>
+          <div class="text-xs text-slate-500">{{ t.class_obj.name }} – {{ t.section.name }}</div>
+        </div>
+        <div class="text-xs text-slate-500">{{ t.section.students.filter|length }} students</div>
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No teaching assignments yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3">Students at Attendance Risk</h3>
+    <p class="text-xs text-slate-500 mb-3">5+ absences this month in your subject sections.</p>
+    <div class="space-y-2">
+      {% for s in students_at_risk %}
+      <div class="flex items-center justify-between border-b border-slate-100 py-2">
+        <div>
+          <div class="font-medium text-slate-800">{{ s.student.full_name }}</div>
+          <div class="text-xs text-slate-500">{{ s.class }} · {{ s.subject }}</div>
+        </div>
+        <span class="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700">{{ s.absent }} absent</span>
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No students flagged.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="mt-6 bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3">Recently Entered Marks</h3>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-xs text-slate-500 border-b border-slate-200"><tr><th class="text-left py-2">Student</th><th class="text-left py-2">Exam</th><th class="text-left py-2">Subject</th><th class="text-right py-2">Marks</th></tr></thead>
+      <tbody>
+        {% for m in recent_marks %}
+        <tr class="border-b border-slate-100"><td class="py-2">{{ m.student.full_name }}</td><td class="py-2">{{ m.exam.name }}</td><td class="py-2">{{ m.subject.name }}</td><td class="py-2 text-right font-semibold">{{ m.marks_obtained }}</td></tr>
+        {% empty %}
+        <tr><td colspan="4" class="py-4 text-center text-slate-500">No marks entered yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

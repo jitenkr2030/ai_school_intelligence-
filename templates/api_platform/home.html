@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}API Platform{% endblock %}
+{% block page_title %}API Platform & Developer Ecosystem{% endblock %}
+{% block page_subtitle %}OAuth clients, API keys, webhooks, integrations, dev accounts{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">OAuth Clients</div><div class="text-2xl font-semibold text-slate-800">{{ oauth_clients|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">API Keys</div><div class="text-2xl font-semibold text-brand-600">{{ api_keys|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Webhooks</div><div class="text-2xl font-semibold text-slate-800">{{ webhooks|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Dev Accounts</div><div class="text-2xl font-semibold text-emerald-600">{{ dev_accounts|length }}</div></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">API Keys</h3>
+    <div class="space-y-1">
+      {% for k in api_keys %}<div class="border-b border-slate-100 py-1.5 text-sm">
+        <div class="flex justify-between"><span class="font-medium">{{ k.name }}</span><span class="text-xs text-slate-500">{{ k.last_used|default:"never used"|slice:":20" }}</span></div>
+        <div class="text-xs font-mono text-slate-600">{{ k.key|slice:":12" }}…{% if k.expires_on %} · expires {{ k.expires_on }}{% endif %}</div>
+      </div>{% empty %}<p class="text-sm text-slate-500">No API keys.</p>{% endfor %}
+    </div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Webhooks</h3>
+    <div class="space-y-1">
+      {% for w in webhooks %}<div class="border-b border-slate-100 py-1.5 text-sm">
+        <div class="flex justify-between"><span class="font-medium">{{ w.get_event_display }}</span><span class="text-xs text-slate-500">{% if w.is_active %}active{% else %}inactive{% endif %}</span></div>
+        <div class="text-xs font-mono text-slate-600">{{ w.target_url|truncatechars:60 }}</div>
+      </div>{% empty %}<p class="text-sm text-slate-500">No webhooks.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+<div class="mt-6 bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent API Usage</h3>
+  <div class="space-y-1">
+    {% for u in usage_logs %}<div class="border-b border-slate-100 py-1.5 text-sm">
+      <div class="flex justify-between"><span class="font-mono text-xs">{{ u.method }} {{ u.endpoint }}</span><span class="text-xs text-slate-500">{{ u.timestamp|date:"d M H:i" }} · {{ u.response_time_ms }}ms</span></div>
+      <div class="text-xs text-slate-500">Status: {{ u.status_code }} · {% if u.error_message %}Error: {{ u.error_message }}{% else %}OK{% endif %}</div>
+    </div>{% empty %}<p class="text-sm text-slate-500">No API calls logged.</p>{% endfor %}
+  </div>
+</div>
+<div class="mt-6 bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3 text-sm">Integration Catalog ({{ integrations|length }})</h3>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+    {% for i in integrations %}<div class="border border-slate-200 rounded p-2 text-xs">
+      <div class="font-medium">{{ i.name }}</div>
+      <div class="text-slate-500">{{ i.get_category_display }}{% if i.is_official %} · Official{% endif %}</div>
+    </div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

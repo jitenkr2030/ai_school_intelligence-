@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Staff Leaves{% endblock %}
+{% block page_title %}Staff Leave Applications{% endblock %}
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b"><tr><th class="text-left px-4 py-3">Employee</th><th class="text-left px-4 py-3">Type</th><th class="text-left px-4 py-3">From</th><th class="text-left px-4 py-3">To</th><th class="text-left px-4 py-3">Reason</th><th class="text-left px-4 py-3">Status</th><th class="text-left px-4 py-3">Action</th></tr></thead>
+      <tbody>
+        {% for l in leaves %}
+        <tr class="border-b border-slate-100">
+          <td class="px-4 py-3 font-medium">{{ l.employee.full_name }}</td>
+          <td class="px-4 py-3">{{ l.get_leave_type_display }}</td>
+          <td class="px-4 py-3">{{ l.from_date }}</td>
+          <td class="px-4 py-3">{{ l.to_date }}</td>
+          <td class="px-4 py-3">{{ l.reason }}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs {% if l.status == 'approved' %}bg-emerald-100 text-emerald-700{% elif l.status == 'rejected' %}bg-red-100 text-red-700{% else %}bg-amber-100 text-amber-700{% endif %}">{{ l.get_status_display }}</span></td>
+          <td class="px-4 py-3">
+            {% if l.status == 'pending' %}
+            <form method="post" class="flex gap-1">{% csrf_token %}
+              <input type="hidden" name="leave_id" value="{{ l.id }}">
+              <button name="decision" value="approved" class="px-2 py-1 bg-emerald-100 text-emerald-700 rounded text-xs">Approve</button>
+              <button name="decision" value="rejected" class="px-2 py-1 bg-red-100 text-red-700 rounded text-xs">Reject</button>
+            </form>
+            {% else %}<span class="text-xs text-slate-400">—</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">No leave applications.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

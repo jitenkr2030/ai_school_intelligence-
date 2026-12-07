@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance{% endblock %}
+{% block page_title %}Mark Attendance{% endblock %}
+{% block content %}
+<form method="get" class="bg-white rounded-xl border border-slate-200 p-4 mb-4 flex flex-wrap gap-3 items-end">
+  <div><label class="block text-xs text-slate-500 mb-1">Class</label>
+    <select name="class" class="px-3 py-2 border border-slate-300 rounded-md text-sm" onchange="this.form.submit()">
+      <option value="">— Select Class —</option>{% for c in classes %}<option value="{{ c.id }}" {% if c.id|stringformat:"s" == cls_id|default:"" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </div>
+  {% if sections %}
+  <div><label class="block text-xs text-slate-500 mb-1">Section</label>
+    <select name="section" class="px-3 py-2 border border-slate-300 rounded-md text-sm" onchange="this.form.submit()">
+      <option value="">All sections</option>{% for s in sections %}<option value="{{ s.id }}" {% if s.id|stringformat:"s" == sec_id|default:"" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  <div><label class="block text-xs text-slate-500 mb-1">Date</label><input type="date" name="date" value="{{ date_str }}" class="px-3 py-2 border border-slate-300 rounded-md text-sm"></div>
+  <button class="px-4 py-2 bg-brand-600 text-white rounded-md text-sm">Load</button>
+</form>
+
+{% if cls_id %}
+<form method="post" class="bg-white rounded-xl border border-slate-200 p-5">
+{% csrf_token %}
+<input type="hidden" name="class" value="{{ cls_id }}">
+<input type="hidden" name="section" value="{{ sec_id|default:'' }}">
+<input type="hidden" name="date" value="{{ date_str }}">
+<div class="overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="text-xs text-slate-500 border-b bg-slate-50"><tr><th class="text-left px-3 py-2">Roll</th><th class="text-left px-3 py-2">Student</th><th class="text-left px-3 py-2">Status</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr class="border-b border-slate-100">
+        <td class="px-3 py-2 text-slate-500">{{ r.student.roll_number|default:"" }}</td>
+        <td class="px-3 py-2 font-medium">{{ r.student.full_name }}</td>
+        <td class="px-3 py-2">
+          <select name="student_{{ r.student.id }}" class="px-2 py-1 border border-slate-300 rounded text-sm">
+            {% for v, l in status_choices %}<option value="{{ v }}" {% if v == r.status %}selected{% endif %}>{{ l }}</option>{% endfor %}
+          </select>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3" class="px-3 py-6 text-center text-slate-500">No students.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if rows %}
+<div class="mt-4 flex justify-end"><button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-md text-sm hover:bg-brand-700">Save Attendance</button></div>
+{% endif %}
+</form>
+{% else %}
+<p class="text-sm text-slate-500">Select a class to mark attendance.</p>
+{% endif %}
+{% endblock %}

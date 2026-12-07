@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}New Invoice{% endblock %}
+{% block page_title %}Create Fee Invoice{% endblock %}
+{% block content %}
+<form method="post" class="bg-white rounded-xl border border-slate-200 p-5 max-w-2xl">
+{% csrf_token %}
+<p class="text-sm text-slate-500 mb-4">A new invoice will be generated using the student's class fee structure.</p>
+<div>
+  <label class="block text-xs text-slate-500 mb-1">Student *</label>
+  <select name="student" required class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm">
+    <option value="">— Select Student —</option>
+    {% for s in students %}<option value="{{ s.id }}">{{ s.admission_number }} – {{ s.full_name }} ({{ s.class_obj.name|default:"" }})</option>{% endfor %}
+  </select>
+</div>
+<button type="submit" class="mt-4 px-4 py-2 bg-brand-600 text-white rounded-md text-sm hover:bg-brand-700">Create Invoice</button>
+<a href="{% url 'fees:invoice_list' %}" class="mt-4 ml-2 px-4 py-2 bg-slate-100 text-slate-700 rounded-md text-sm">Cancel</a>
+</form>
+{% endblock %}

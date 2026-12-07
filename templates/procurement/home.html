@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Procurement{% endblock %}
+{% block page_title %}Procurement & Vendor Management{% endblock %}
+{% block page_subtitle %}Vendors, requisitions, RFQs, purchase orders, GRN, vendor invoices{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Vendors</div><div class="text-2xl font-semibold text-slate-800">{{ vendor_count }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Pending Requisitions</div><div class="text-2xl font-semibold text-amber-600">{{ pending_reqs }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Open POs</div><div class="text-2xl font-semibold text-brand-600">{{ open_pos }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Total PO Value</div><div class="text-2xl font-semibold text-emerald-600">₹{{ total_po_value|intcomma }}</div></div>
+</div>
+<div class="flex justify-end mb-3"><a href="{% url 'procurement:vendor_create' %}" class="px-4 py-2 bg-emerald-600 text-white rounded-md text-sm hover:bg-emerald-700">+ New Vendor</a></div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Vendors</h3>
+    {% for v in vendors %}<a href="{% url 'procurement:vendor_detail' v.pk %}" class="flex justify-between border-b border-slate-100 py-2 hover:bg-slate-50 px-2">
+      <div><span class="font-medium">{{ v.name }}</span> <span class="text-xs text-slate-500">· {{ v.gstin|default:"No GST" }} · Rating {{ v.rating|floatformat:1 }}/5</span></div>
+      <span class="text-xs text-brand-600">View →</span>
+    </a>{% empty %}<p class="text-sm text-slate-500">No vendors.</p>{% endfor %}
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent Purchase Orders</h3>
+    {% for p in pos %}<a href="{% url 'procurement:po_detail' p.pk %}" class="block border-b border-slate-100 py-2 hover:bg-slate-50 px-2">
+      <div class="flex justify-between"><span class="font-mono text-xs">{{ p.po_number }}</span><span class="text-xs text-slate-500">{{ p.order_date }}</span></div>
+      <div class="text-xs text-slate-500">{{ p.vendor.name }} · ₹{{ p.grand_total|floatformat:0 }} · <span class="px-2 py-0.5 rounded-full text-xs {% if p.status == 'received' %}bg-emerald-100 text-emerald-700{% elif p.status == 'cancelled' %}bg-red-100 text-red-700{% else %}bg-amber-100 text-amber-700{% endif %}">{{ p.get_status_display }}</span></div>
+    </a>{% empty %}<p class="text-sm text-slate-500">No purchase orders.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Extras{% endblock %}
+{% block page_title %}Advanced Modules (Section 43){% endblock %}
+{% block page_subtitle %}Sports, House, Scholarships, Alumni, Career, Special-ed, Clinic, Visitors, Parking, Energy, Solar, Waste, Store, Uniforms, Certificates, Donations, Rankings{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+  {% for label, count, url in cards %}
+  <a href="{% url url %}" class="bg-white rounded-xl border border-slate-200 p-4 hover:shadow-md transition">
+    <div class="text-xs text-slate-500 uppercase">{{ label }}</div>
+    <div class="text-2xl font-semibold text-slate-800 mt-1">{{ count|floatformat:0|default:0 }}</div>
+    <div class="text-xs text-brand-600 mt-1">View →</div>
+  </a>
+  {% endfor %}
+</div>
+<p class="text-xs text-slate-500 mt-4">Each module above has its own list view. Production deployment can extend each to a full CRUD module per blueprint section 43.</p>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Parent Dashboard{% endblock %}
+{% block page_title %}{{ dashboard_role }}{% endblock %}
+{% block page_subtitle %}Your children's information, attendance and fees{% endblock %}
+{% block content %}
+{% if child_data %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  {% for c in child_data %}
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <div class="font-semibold text-slate-800 text-lg">{{ c.student.full_name }}</div>
+        <div class="text-xs text-slate-500">{{ c.student.class_obj.name|default:"-" }} – {{ c.student.section.name|default:"-" }} · Admission #{{ c.student.admission_number }}</div>
+      </div>
+      <div class="w-12 h-12 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-semibold">{{ c.student.first_name|slice:":1" }}</div>
+    </div>
+    <div class="grid grid-cols-3 gap-3 mt-4">
+      <div class="bg-slate-50 rounded-lg p-3">
+        <div class="text-xs text-slate-500">Attendance</div>
+        <div class="text-lg font-semibold {% if c.att_pct >= 75 %}text-emerald-600{% else %}text-red-600{% endif %}">{{ c.att_pct|floatformat:1 }}%</div>
+        <div class="text-[10px] text-slate-500">{{ c.att_present }}/{{ c.att_total }} days</div>
+      </div>
+      <div class="bg-slate-50 rounded-lg p-3">
+        <div class="text-xs text-slate-500">Fee Due</div>
+        <div class="text-lg font-semibold {% if c.outstanding > 0 %}text-amber-600{% else %}text-emerald-600{% endif %}">₹{{ c.outstanding|intcomma }}</div>
+        <div class="text-[10px] text-slate-500">outstanding</div>
+      </div>
+      <div class="bg-slate-50 rounded-lg p-3">
+        <div class="text-xs text-slate-500">Recent Marks</div>
+        <div class="text-lg font-semibold text-slate-700">{{ c.recent_marks|length }}</div>
+        <div class="text-[10px] text-slate-500">in this term</div>
+      </div>
+    </div>
+    {% if c.recent_marks %}
+    <div class="mt-4">
+      <div class="text-xs font-medium text-slate-500 mb-1">Recent Marks</div>
+      <div class="space-y-1">
+        {% for m in c.recent_marks %}
+        <div class="text-xs flex justify-between border-b border-slate-100 py-1">
+          <span>{{ m.subject.name }} · {{ m.exam.name }}</span>
+          <span class="font-semibold">{{ m.marks_obtained }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="bg-white rounded-xl border border-slate-200 p-8 text-center">
+  <p class="text-slate-600">No student records linked to your account yet. Please contact the school office to be linked as a parent/guardian.</p>
+</div>
+{% endif %}
+{% endblock %}

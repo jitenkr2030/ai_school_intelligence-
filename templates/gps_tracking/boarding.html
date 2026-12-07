@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Boarding Events{% endblock %}
+{% block page_title %}Boarding Events{% endblock %}
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b"><tr><th class="text-left px-4 py-3">Time</th><th class="text-left px-4 py-3">Student</th><th class="text-left px-4 py-3">Bus</th><th class="text-left px-4 py-3">Event</th><th class="text-left px-4 py-3">Method</th><th class="text-left px-4 py-3">Verified</th></tr></thead>
+    <tbody>
+      {% for b in events %}<tr class="border-b border-slate-100"><td class="px-4 py-3">{{ b.timestamp|date:"d M, H:i" }}</td><td class="px-4 py-3 font-medium">{{ b.student.full_name }}</td><td class="px-4 py-3 font-mono text-xs">{{ b.bus.registration_number }}</td><td class="px-4 py-3">{{ b.get_event_type_display }}</td><td class="px-4 py-3">{{ b.get_verification_method_display }}</td><td class="px-4 py-3">{% if b.is_verified %}<span class="text-xs text-emerald-600">✓</span>{% else %}<span class="text-xs text-amber-600">⚠</span>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">No boarding events.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

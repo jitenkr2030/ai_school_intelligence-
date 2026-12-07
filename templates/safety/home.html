@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Safety{% endblock %}
+{% block page_title %}Campus Safety & Incidents{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Open Incidents</div><div class="text-2xl font-semibold text-red-600">{{ open_incidents|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Total Incidents</div><div class="text-2xl font-semibold text-slate-800">{{ incidents|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Cameras</div><div class="text-2xl font-semibold text-slate-800">{{ cameras|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Unreviewed Alerts</div><div class="text-2xl font-semibold text-amber-600">{{ unreviewed }}</div></div>
+</div>
+
+<div class="flex justify-end mb-3"><a href="{% url 'safety:incident_create' %}" class="px-4 py-2 bg-emerald-600 text-white rounded-md text-sm hover:bg-emerald-700">+ Register Incident</a></div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Open Incidents</h3>
+    <div class="space-y-2">
+      {% for i in open_incidents|slice:":10" %}
+      <a href="{% url 'safety:incident_detail' i.pk %}" class="block border-l-2 px-3 py-2 rounded-r {% if i.severity == 'critical' %}border-red-500 bg-red-50{% elif i.severity == 'high' %}border-orange-500 bg-orange-50{% else %}border-amber-400 bg-amber-50{% endif %} hover:shadow-sm">
+        <div class="flex justify-between"><span class="font-medium text-sm">{{ i.get_category_display }}</span><span class="text-xs text-slate-500">{{ i.incident_date }}</span></div>
+        <div class="text-xs text-slate-500">{{ i.location }} · {{ i.get_severity_display }}</div>
+      </a>
+      {% empty %}
+      <p class="text-sm text-slate-500">No open incidents.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent Camera Alerts</h3>
+    <p class="text-xs text-slate-500 mb-3">All alerts require human review before action.</p>
+    <div class="space-y-2">
+      {% for a in alerts|slice:":10" %}
+      <div class="border-l-2 border-amber-400 bg-amber-50 px-3 py-2 rounded-r">
+        <div class="text-sm font-medium">{{ a.get_alert_type_display }}</div>
+        <div class="text-xs text-slate-500">{{ a.camera.name }} · {{ a.timestamp|date:"d M, H:i" }}</div>
+        {% if not a.reviewed %}<span class="text-[10px] text-amber-700">Needs review</span>{% endif %}
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No alerts.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

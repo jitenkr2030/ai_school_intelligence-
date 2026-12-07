@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Biometric Logs{% endblock %}
+{% block page_title %}All Biometric Punch Logs{% endblock %}
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b"><tr><th class="text-left px-4 py-3">Time</th><th class="text-left px-4 py-3">Device</th><th class="text-left px-4 py-3">Biometric ID</th><th class="text-left px-4 py-3">Type</th><th class="text-left px-4 py-3">Matched To</th><th class="text-left px-4 py-3">Imported</th></tr></thead>
+    <tbody>
+      {% for l in logs %}<tr class="border-b border-slate-100"><td class="px-4 py-3">{{ l.punch_time|date:"d M, H:i" }}</td><td class="px-4 py-3">{{ l.device.name|default:"-" }}</td><td class="px-4 py-3 font-mono text-xs">{{ l.biometric_id }}</td><td class="px-4 py-3">{{ l.punch_type }}</td><td class="px-4 py-3 text-xs">{% if l.matched_user %}{{ l.matched_user.email }}{% elif l.matched_student %}{{ l.matched_student.full_name }}{% elif l.matched_employee %}{{ l.matched_employee.full_name }}{% else %}<span class="text-amber-600">unmatched</span>{% endif %}</td><td class="px-4 py-3">{% if l.is_imported_to_attendance %}<span class="text-xs text-emerald-600">✓</span>{% else %}<span class="text-xs text-slate-400">—</span>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">No logs.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

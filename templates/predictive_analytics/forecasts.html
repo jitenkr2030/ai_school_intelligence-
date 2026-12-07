@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Forecasts{% endblock %}
+{% block page_title %}AI Forecasts{% endblock %}
+{% block content %}
+<div class="flex justify-end mb-3"><form method="post" action="{% url 'predictive_analytics:run_forecast' %}">{% csrf_token %}<button class="px-4 py-2 bg-brand-600 text-white rounded-md text-sm">+ Generate Fee Collection Forecast (next month)</button></form></div>
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b"><tr><th class="text-left px-4 py-3">Metric</th><th class="text-left px-4 py-3">Period</th><th class="text-right px-4 py-3">Forecast</th><th class="text-right px-4 py-3">Lower</th><th class="text-right px-4 py-3">Upper</th><th class="text-right px-4 py-3">Conf.</th><th class="text-left px-4 py-3">Method</th><th class="text-left px-4 py-3">Generated</th></tr></thead>
+    <tbody>
+      {% for f in forecasts %}<tr class="border-b border-slate-100"><td class="px-4 py-3">{{ f.get_metric_display }}</td><td class="px-4 py-3">{{ f.period_label }}</td><td class="px-4 py-3 text-right font-semibold">{{ f.forecast_value|floatformat:0 }}</td><td class="px-4 py-3 text-right">{{ f.lower_bound|floatformat:0 }}</td><td class="px-4 py-3 text-right">{{ f.upper_bound|floatformat:0 }}</td><td class="px-4 py-3 text-right">{{ f.confidence_pct|floatformat:0 }}%</td><td class="px-4 py-3 text-xs">{{ f.methodology }}</td><td class="px-4 py-3 text-xs text-slate-500">{{ f.generated_at|date:"d M" }}</td></tr>
+      {% empty %}<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">No forecasts yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

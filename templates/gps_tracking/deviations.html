@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Route Deviations{% endblock %}
+{% block page_title %}Route Deviation Alerts{% endblock %}
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b"><tr><th class="text-left px-4 py-3">Time</th><th class="text-left px-4 py-3">Bus</th><th class="text-right px-4 py-3">Actual Lat</th><th class="text-right px-4 py-3">Actual Lng</th><th class="text-right px-4 py-3">Deviation</th><th class="text-left px-4 py-3">Severity</th><th class="text-left px-4 py-3">Resolved</th></tr></thead>
+    <tbody>
+      {% for d in items %}<tr class="border-b border-slate-100"><td class="px-4 py-3">{{ d.created_at|date:"d M, H:i" }}</td><td class="px-4 py-3 font-mono text-xs">{{ d.bus.registration_number }}</td><td class="px-4 py-3 text-right font-mono text-xs">{{ d.actual_lat }}</td><td class="px-4 py-3 text-right font-mono text-xs">{{ d.actual_lng }}</td><td class="px-4 py-3 text-right">{{ d.deviation_meters }}m</td><td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full {% if d.severity == 'high' %}bg-red-100 text-red-700{% elif d.severity == 'medium' %}bg-amber-100 text-amber-700{% else %}bg-slate-100 text-slate-700{% endif %}">{{ d.get_severity_display }}</span></td><td class="px-4 py-3">{% if d.is_resolved %}<span class="text-xs text-emerald-600">Yes</span>{% else %}<span class="text-xs text-amber-600">No</span>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">No deviations.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

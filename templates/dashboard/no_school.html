@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}No School Selected{% endblock %}
+{% block page_title %}No School Selected{% endblock %}
+{% block content %}
+<div class="max-w-xl mx-auto text-center py-12">
+  <div class="text-5xl mb-4">🏫</div>
+  <h2 class="text-xl font-semibold text-slate-800 mb-2">No active school</h2>
+  <p class="text-slate-600 mb-6">
+    {% if is_super_admin %}
+    You are signed in as a SaaS Super Admin. Use the SaaS Admin Portal to view tenant schools, or pick one from the dropdown.
+    {% else %}
+    Your account is not linked to any school. Please contact your platform administrator.
+    {% endif %}
+  </p>
+  {% if is_super_admin %}
+  <a href="{% url 'saas_admin:home' %}" class="inline-block px-4 py-2 bg-brand-600 text-white rounded-md text-sm hover:bg-brand-700">Open SaaS Admin Portal</a>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ vendor.name }}{% endblock %}
+{% block page_title %}{{ vendor.name }}{% endblock %}
+{% block page_subtitle %}{{ vendor.contact_person|default:"" }} · {{ vendor.phone|default:"" }} · Rating {{ vendor.rating|floatformat:1 }}/5{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Vendor Profile</h3>
+    <div class="space-y-2 text-sm">
+      <div class="flex justify-between"><span class="text-slate-500">Email</span><span>{{ vendor.email|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">GSTIN</span><span class="font-mono text-xs">{{ vendor.gstin|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Status</span><span>{{ vendor.get_status_display }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Onboarding</span><span>{{ vendor.onboarding_date }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">On-time delivery</span><span>{{ vendor.on_time_delivery_pct|floatformat:1 }}%</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Approved by</span><span>{{ vendor.approved_by.get_full_name|default:"-" }}</span></div>
+    </div>
+    <p class="text-xs text-slate-500 mt-3">Categories: {{ vendor.category }}</p>
+  </div>
+  <div class="space-y-4">
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Purchase Orders ({{ pos|length }})</h3>
+      {% for p in pos %}<div class="border-b border-slate-100 py-1.5 text-sm">
+        <div class="flex justify-between"><span class="font-mono text-xs">{{ p.po_number }}</span><span class="text-xs text-slate-500">{{ p.order_date }}</span></div>
+        <div class="text-xs text-slate-500">₹{{ p.grand_total|floatformat:0 }} · {{ p.get_status_display }}</div>
+      </div>{% empty %}<p class="text-sm text-slate-500">No POs.</p>{% endfor %}
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Vendor Invoices ({{ invoices|length }})</h3>
+      {% for i in invoices %}<div class="border-b border-slate-100 py-1.5 text-sm flex justify-between">
+        <span>{{ i.invoice_number }} · {{ i.invoice_date }}</span><span class="font-semibold">₹{{ i.total_amount|floatformat:0 }}</span>
+      </div>{% empty %}<p class="text-sm text-slate-500">No invoices.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

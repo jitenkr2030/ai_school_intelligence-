@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Transport Dashboard{% endblock %}
+{% block page_title %}{{ dashboard_role }}{% endblock %}
+{% block page_subtitle %}Fleet, routes, drivers and student boarding{% endblock %}
+{% block content %}
+{% include "dashboard/_kpi_cards.html" %}
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3">Active Buses</h3>
+    <div class="space-y-2">
+      {% for b in buses %}
+      <div class="flex items-center justify-between border-b border-slate-100 py-2">
+        <div>
+          <div class="font-medium text-slate-800">{{ b.registration_number }}</div>
+          <div class="text-xs text-slate-500">{{ b.model }} · Capacity {{ b.capacity }}</div>
+        </div>
+        {% if b.is_active %}<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Active</span>{% else %}<span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Inactive</span>{% endif %}
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No buses registered.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3">Today's Trips</h3>
+    <div class="space-y-2">
+      {% for t in today_trips %}
+      <div class="border-b border-slate-100 py-2">
+        <div class="flex justify-between">
+          <span class="font-medium text-slate-800">{{ t.route.name }}</span>
+          <span class="text-xs px-2 py-0.5 rounded-full {% if t.status == 'completed' %}bg-emerald-100 text-emerald-700{% elif t.status == 'running' %}bg-blue-100 text-blue-700{% elif t.status == 'delayed' %}bg-amber-100 text-amber-700{% else %}bg-slate-100 text-slate-700{% endif %}">{{ t.get_status_display }}</span>
+        </div>
+        <div class="text-xs text-slate-500">{{ t.get_direction_display }} · {{ t.trip_date }}</div>
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No trips scheduled today.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

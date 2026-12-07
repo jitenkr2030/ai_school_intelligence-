@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load school_tags %}
+{% block title %}Timetable{% endblock %}
+{% block page_title %}Class Timetable{% endblock %}
+{% block content %}
+<form method="get" class="bg-white rounded-xl border border-slate-200 p-4 mb-4 flex gap-3 items-end">
+  <div><label class="block text-xs text-slate-500 mb-1">Class</label>
+    <select name="class" class="px-3 py-2 border border-slate-300 rounded-md text-sm">
+      <option value="">—</option>{% for c in classes %}<option value="{{ c.id }}" {% if c.id|stringformat:"s" == cls_id|default:"" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div><label class="block text-xs text-slate-500 mb-1">Section</label>
+    <select name="section" class="px-3 py-2 border border-slate-300 rounded-md text-sm">
+      <option value="">—</option>{% for s in sections %}<option value="{{ s.id }}" {% if s.id|stringformat:"s" == sec_id|default:"" %}selected{% endif %}>{{ s.class_obj.name }} – {{ s.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <button class="px-4 py-2 bg-brand-600 text-white rounded-md text-sm">View</button>
+</form>
+
+{% if cls_id and sec_id %}
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-xs text-slate-500 bg-slate-50 border-b"><tr><th class="text-left px-3 py-2">Day / Period</th>{% for p in periods %}<th class="px-3 py-2 text-center">{{ p.name }}<div class="text-[10px] font-normal text-slate-400">{{ p.start_time }}-{{ p.end_time }}</div></th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for d_key, d_label in days %}
+        <tr class="border-b border-slate-100">
+          <td class="px-3 py-2 font-medium">{{ d_label }}</td>
+          {% for p in periods %}
+          <td class="px-3 py-2 text-center text-xs">
+            {% if grid|get_item:d_key %}
+              {% with day_grid=grid|get_item:d_key %}
+                {% with t=day_grid|get_item:p.id %}
+                  {% if t %}<div class="bg-brand-50 rounded p-1"><div class="font-medium text-brand-700">{{ t.subject.name }}</div><div class="text-slate-500">{{ t.teacher.first_name|default:"" }}</div></div>{% else %}<span class="text-slate-300">—</span>{% endif %}
+                {% endwith %}
+              {% endwith %}
+            {% else %}<span class="text-slate-300">—</span>{% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<p class="text-sm text-slate-500">Select a class and section to view the timetable.</p>
+{% endif %}
+{% endblock %}

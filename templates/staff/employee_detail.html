@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ emp.full_name }}{% endblock %}
+{% block page_title %}{{ emp.full_name }}{% endblock %}
+{% block page_subtitle %}{{ emp.employee_id }} · {{ emp.designation.name|default:"" }}{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="w-14 h-14 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-semibold text-xl">{{ emp.first_name|slice:":1" }}</div>
+      <div>
+        <div class="font-semibold text-lg">{{ emp.full_name }}</div>
+        <div class="text-xs text-slate-500">{{ emp.employee_id }}</div>
+      </div>
+    </div>
+    <div class="space-y-2 text-sm">
+      <div class="flex justify-between"><span class="text-slate-500">Designation</span><span class="font-medium">{{ emp.designation.name|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Department</span><span class="font-medium">{{ emp.department.name|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Type</span><span class="font-medium capitalize">{{ emp.employment_type }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Joined</span><span class="font-medium">{{ emp.joining_date|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Status</span><span class="font-medium">{{ emp.get_status_display }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Qualification</span><span class="font-medium">{{ emp.qualification|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Experience</span><span class="font-medium">{{ emp.experience_years }} yrs</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Phone</span><span class="font-medium">{{ emp.phone|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Email</span><span class="font-medium text-xs">{{ emp.email|default:"-" }}</span></div>
+      {% if emp.is_teacher %}<div class="flex justify-between"><span class="text-slate-500">Subjects</span><span class="font-medium text-xs">{{ emp.subjects|default:"-" }}</span></div>{% endif %}
+    </div>
+  </div>
+  <div class="lg:col-span-2 space-y-4">
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent Attendance</h3>
+      <div class="space-y-1">
+        {% for a in attendance %}
+        <div class="flex justify-between text-xs border-b border-slate-100 py-1">
+          <span class="text-slate-600">{{ a.date }}</span>
+          <span class="px-2 py-0.5 rounded-full text-xs {% if a.status == 'present' %}bg-emerald-100 text-emerald-700{% else %}bg-slate-100 text-slate-700{% endif %}">{{ a.get_status_display }}</span>
+        </div>
+        {% empty %}
+        <p class="text-xs text-slate-500">No attendance records.</p>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent Leaves</h3>
+      <div class="space-y-1">
+        {% for l in leaves %}
+        <div class="flex justify-between text-xs border-b border-slate-100 py-1.5">
+          <div><span class="font-medium">{{ l.get_leave_type_display }}</span> · {{ l.from_date }} to {{ l.to_date }}</div>
+          <span class="px-2 py-0.5 rounded-full text-xs {% if l.status == 'approved' %}bg-emerald-100 text-emerald-700{% elif l.status == 'rejected' %}bg-red-100 text-red-700{% else %}bg-amber-100 text-amber-700{% endif %}">{{ l.get_status_display }}</span>
+        </div>
+        {% empty %}
+        <p class="text-xs text-slate-500">No leave records.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Books{% endblock %}
+{% block page_title %}Library Catalog{% endblock %}
+{% block content %}
+<form method="get" class="bg-white rounded-xl border border-slate-200 p-4 mb-4">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search by title, author, ISBN" class="px-3 py-2 border border-slate-300 rounded-md text-sm w-80">
+  <button class="ml-2 px-4 py-2 bg-brand-600 text-white rounded-md text-sm">Search</button>
+</form>
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b"><tr><th class="text-left px-4 py-3">Title</th><th class="text-left px-4 py-3">Author</th><th class="text-left px-4 py-3">Category</th><th class="text-left px-4 py-3">ISBN</th><th class="text-right px-4 py-3">Avail/Total</th></tr></thead>
+      <tbody>
+        {% for b in books %}
+        <tr class="border-b border-slate-100">
+          <td class="px-4 py-3 font-medium">{{ b.title }}</td>
+          <td class="px-4 py-3">{{ b.author|default:"-" }}</td>
+          <td class="px-4 py-3">{{ b.category|default:"-" }}</td>
+          <td class="px-4 py-3 font-mono text-xs">{{ b.isbn|default:"-" }}</td>
+          <td class="px-4 py-3 text-right">{{ b.available_copies }}/{{ b.total_copies }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">No books in the catalog yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Quiz Result{% endblock %}
+{% block page_title %}Quiz Result{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white rounded-xl border border-slate-200 p-6 text-center">
+  <div class="text-5xl mb-3">{{ attempt.is_passed|yesno:"🎉,📝" }}</div>
+  <div class="text-2xl font-semibold mb-1">{{ attempt.score }} / {{ attempt.quiz.total_marks }}</div>
+  <div class="text-sm {% if attempt.is_passed %}text-emerald-600{% else %}text-amber-600{% endif %}">{{ attempt.is_passed|yesno:"Passed,Failed" }}</div>
+  <div class="text-xs text-slate-500 mt-2">Submitted at {{ attempt.submitted_at|date:"d M, H:i" }}</div>
+  <a href="{% url 'lms:home' %}" class="inline-block mt-4 px-4 py-2 bg-brand-600 text-white rounded-md text-sm hover:bg-brand-700">Back to Courses</a>
+</div>
+{% endblock %}

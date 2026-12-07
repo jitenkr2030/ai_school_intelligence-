@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block content %}
+<div class="max-w-2xl bg-white rounded-xl border border-slate-200 p-6">
+  <div class="flex items-center gap-4 mb-5">
+    <div class="w-16 h-16 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-semibold text-2xl">{{ user.email|slice:":1"|upper }}</div>
+    <div>
+      <div class="font-semibold text-slate-800 text-lg">{{ user.get_full_name|default:user.email }}</div>
+      <div class="text-sm text-slate-500">{{ user.email }} · {{ user.get_role_display }}</div>
+      {% if user.school %}<div class="text-xs text-slate-500">{{ user.school.name }}</div>{% endif %}
+    </div>
+  </div>
+  <div class="space-y-2 text-sm">
+    <div class="flex justify-between border-b border-slate-100 py-1.5"><span class="text-slate-500">Role</span><span class="font-medium">{{ user.get_role_display }}</span></div>
+    <div class="flex justify-between border-b border-slate-100 py-1.5"><span class="text-slate-500">School</span><span class="font-medium">{{ user.school.name|default:"SaaS Platform" }}</span></div>
+    <div class="flex justify-between border-b border-slate-100 py-1.5"><span class="text-slate-500">Phone</span><span class="font-medium">{{ user.phone|default:"-" }}</span></div>
+    <div class="flex justify-between border-b border-slate-100 py-1.5"><span class="text-slate-500">Two-Factor</span><span class="font-medium">{{ user.is_two_factor_enabled|yesno:"Enabled,Disabled" }}</span></div>
+    <div class="flex justify-between border-b border-slate-100 py-1.5"><span class="text-slate-500">Last Active</span><span class="font-medium">{{ user.last_active|default:"-" }}</span></div>
+    <div class="flex justify-between border-b border-slate-100 py-1.5"><span class="text-slate-500">Member Since</span><span class="font-medium">{{ user.created_at|date:"d M Y" }}</span></div>
+  </div>
+  <h3 class="font-semibold text-slate-800 mt-5 mb-2 text-sm">Module Access</h3>
+  <div class="flex flex-wrap gap-2">
+    {% for code, label in MODULES %}{% if code in user_role_access or is_super_admin %}<span class="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-xs">{{ label }}</span>{% else %}<span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-full text-xs">{{ label }}</span>{% endif %}{% endfor %}
+  </div>
+</div>
+{% endblock %}

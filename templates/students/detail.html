@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block page_title %}Student 360°{% endblock %}
+{% block page_subtitle %}{{ student.admission_number }} · {{ student.full_name }}{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Left: profile card -->
+  <div class="lg:col-span-1 space-y-4">
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-14 h-14 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-semibold text-xl">{{ student.first_name|slice:":1" }}</div>
+        <div>
+          <div class="font-semibold text-slate-800 text-lg">{{ student.full_name }}</div>
+          <div class="text-xs text-slate-500">{{ student.admission_number }}</div>
+        </div>
+      </div>
+      <div class="space-y-2 text-sm">
+        <div class="flex justify-between"><span class="text-slate-500">Class</span><span class="font-medium">{{ student.class_obj.name|default:"-" }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Section</span><span class="font-medium">{{ student.section.name|default:"-" }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Roll No.</span><span class="font-medium">{{ student.roll_number|default:"-" }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Gender</span><span class="font-medium">{{ student.get_gender_display }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">DOB</span><span class="font-medium">{{ student.date_of_birth|default:"-" }}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Status</span><span class="font-medium"><span class="px-2 py-0.5 rounded-full text-xs {% if student.status == 'active' %}bg-emerald-100 text-emerald-700{% else %}bg-slate-100 text-slate-700{% endif %}">{{ student.get_status_display }}</span></span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Admitted</span><span class="font-medium">{{ student.admission_date|default:"-" }}</span></div>
+      </div>
+      <div class="mt-4 flex gap-2">
+        <a href="{% url 'students:status_change' student.pk %}" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-xs rounded-md">Lifecycle</a>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Guardians</h3>
+      <div class="space-y-2">
+        {% for g in guardians %}
+        <div class="border-b border-slate-100 py-2">
+          <div class="text-sm font-medium">{{ g.name }} {% if g.is_primary %}<span class="text-xs text-emerald-600">· Primary</span>{% endif %}</div>
+          <div class="text-xs text-slate-500">{{ g.get_relation_display }} · {{ g.phone }} {% if g.occupation %}· {{ g.occupation }}{% endif %}</div>
+        </div>
+        {% empty %}
+        <p class="text-xs text-slate-500">No guardians.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Documents</h3>
+      <div class="space-y-1">
+        {% for d in documents %}
+        <div class="text-xs border-b border-slate-100 py-1.5"><span class="font-medium">{{ d.document_type }}</span> · {{ d.uploaded_at|date:"d M Y" }}</div>
+        {% empty %}
+        <p class="text-xs text-slate-500">No documents.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: timeline + academics + finance -->
+  <div class="lg:col-span-2 space-y-4">
+    <div class="grid grid-cols-3 gap-3">
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="text-xs text-slate-500">Total Paid</div>
+        <div class="text-lg font-semibold text-emerald-600">₹{{ total_paid|intcomma }}</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="text-xs text-slate-500">Outstanding</div>
+        <div class="text-lg font-semibold text-amber-600">₹{{ total_due|intcomma }}</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="text-xs text-slate-500">Marks Recorded</div>
+        <div class="text-lg font-semibold text-slate-800">{{ marks|length }}</div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent Attendance</h3>
+      <div class="space-y-1">
+        {% for a in attendance_records %}
+        <div class="flex justify-between text-xs border-b border-slate-100 py-1">
+          <span class="text-slate-600">{{ a.date }}</span>
+          <span class="px-2 py-0.5 rounded-full text-xs {% if a.status == 'present' %}bg-emerald-100 text-emerald-700{% elif a.status == 'absent' %}bg-red-100 text-red-700{% else %}bg-amber-100 text-amber-700{% endif %}">{{ a.get_status_display }}</span>
+        </div>
+        {% empty %}
+        <p class="text-xs text-slate-500">No attendance records.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent Marks</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="text-xs text-slate-500 border-b"><tr><th class="text-left py-2">Exam</th><th class="text-left py-2">Subject</th><th class="text-right py-2">Marks</th><th class="text-right py-2">Grade</th></tr></thead>
+          <tbody>
+            {% for m in marks %}
+            <tr class="border-b border-slate-100"><td class="py-2">{{ m.exam.name }}</td><td class="py-2">{{ m.subject.name }}</td><td class="py-2 text-right font-semibold">{{ m.marks_obtained }}</td><td class="py-2 text-right">{{ m.grade|default:"-" }}</td></tr>
+            {% empty %}
+            <tr><td colspan="4" class="py-3 text-center text-slate-500 text-xs">No marks recorded.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Lifecycle History</h3>
+      <div class="space-y-2">
+        {% for s in status_changes %}
+        <div class="text-xs border-l-2 border-slate-300 pl-3 py-1">
+          <div class="font-medium">{{ s.from_status }} → {{ s.to_status }}</div>
+          <div class="text-slate-500">{{ s.effective_date }} · {{ s.reason }}</div>
+        </div>
+        {% empty %}
+        <p class="text-xs text-slate-500">No lifecycle events recorded.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

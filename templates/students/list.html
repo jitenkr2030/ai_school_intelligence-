@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Students{% endblock %}
+{% block page_title %}Students{% endblock %}
+{% block page_subtitle %}Student Information Management{% endblock %}
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 p-4 mb-4">
+  <form method="get" class="flex flex-wrap gap-2 items-end">
+    <div>
+      <label class="block text-xs text-slate-500 mb-1">Search</label>
+      <input type="text" name="q" value="{{ q }}" placeholder="Admission #, name..." class="px-3 py-2 border border-slate-300 rounded-md text-sm w-48">
+    </div>
+    <div>
+      <label class="block text-xs text-slate-500 mb-1">Class</label>
+      <select name="class" class="px-3 py-2 border border-slate-300 rounded-md text-sm">
+        <option value="">All</option>
+        {% for c in classes %}<option value="{{ c.id }}" {% if c.id|stringformat:"s" == cls_filter %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="block text-xs text-slate-500 mb-1">Status</label>
+      <select name="status" class="px-3 py-2 border border-slate-300 rounded-md text-sm">
+        <option value="">All</option>
+        {% for v, l in status_choices %}<option value="{{ v }}" {% if v == status_filter %}selected{% endif %}>{{ l }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-md text-sm hover:bg-brand-700">Filter</button>
+    <a href="{% url 'students:list' %}" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-md text-sm">Reset</a>
+    <a href="{% url 'students:create' %}" class="px-4 py-2 bg-emerald-600 text-white rounded-md text-sm hover:bg-emerald-700 ml-auto">+ New Student</a>
+  </form>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
+        <tr><th class="text-left px-4 py-3">Admission #</th><th class="text-left px-4 py-3">Name</th><th class="text-left px-4 py-3">Class</th><th class="text-left px-4 py-3">Section</th><th class="text-left px-4 py-3">Roll</th><th class="text-left px-4 py-3">Status</th><th class="text-left px-4 py-3"></th></tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr class="border-b border-slate-100 hover:bg-slate-50">
+          <td class="px-4 py-3 font-mono text-slate-700">{{ s.admission_number }}</td>
+          <td class="px-4 py-3 font-medium text-slate-800">{{ s.full_name }}</td>
+          <td class="px-4 py-3">{{ s.class_obj.name|default:"-" }}</td>
+          <td class="px-4 py-3">{{ s.section.name|default:"-" }}</td>
+          <td class="px-4 py-3">{{ s.roll_number|default:"-" }}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs {% if s.status == 'active' %}bg-emerald-100 text-emerald-700{% else %}bg-slate-100 text-slate-700{% endif %}">{{ s.get_status_display }}</span></td>
+          <td class="px-4 py-3"><a href="{% url 'students:detail' s.pk %}" class="text-brand-600 hover:underline text-xs">View →</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">No students found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="text-xs text-slate-500 mt-3">{{ students|length }} student(s) shown.</p>
+{% endblock %}

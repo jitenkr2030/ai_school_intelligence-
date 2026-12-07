@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ route.name }}{% endblock %}
+{% block page_title %}{{ route.name }}{% endblock %}
+{% block page_subtitle %}{{ route.distance_km }} km · {{ route.estimated_duration_min }} min · {{ allocations|length }} students{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Route Stops</h3>
+    <div class="space-y-2">
+      {% for s in stops %}
+      <div class="flex items-center gap-3 border-b border-slate-100 py-2">
+        <div class="w-7 h-7 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-xs font-semibold">{{ s.order }}</div>
+        <div class="flex-1">
+          <div class="text-sm font-medium">{{ s.name }}</div>
+          <div class="text-xs text-slate-500">Arrival: {{ s.arrival_time|default:"-" }}</div>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No stops defined.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Allocated Students ({{ allocations|length }})</h3>
+    <div class="space-y-1">
+      {% for a in allocations %}
+      <div class="flex justify-between text-sm border-b border-slate-100 py-1.5">
+        <div><span class="font-medium">{{ a.student.full_name }}</span> <span class="text-slate-500 text-xs">· {{ a.student.class_obj.name|default:"" }}</span></div>
+        <span class="text-xs text-slate-500">Pickup: {{ a.pickup_stop.name|default:"-" }}</span>
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No students allocated.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

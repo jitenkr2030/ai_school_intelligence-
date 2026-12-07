@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Laboratories{% endblock %}
+{% block page_title %}Laboratory Management{% endblock %}
+{% block page_subtitle %}Equipment, chemicals, experiments, lab safety{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Active Labs</div><div class="text-2xl font-semibold text-slate-800">{{ labs|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Equipment Items</div><div class="text-2xl font-semibold text-brand-600">{{ equipment_count }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Chemicals</div><div class="text-2xl font-semibold text-amber-600">{{ chemical_count }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Lab Incidents</div><div class="text-2xl font-semibold text-red-600">{{ incidents_count }}</div></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Labs</h3>
+    <div class="space-y-1">
+      {% for l in labs %}
+      <a href="{% url 'lab:detail' l.pk %}" class="flex justify-between border-b border-slate-100 py-2 hover:bg-slate-50 px-2">
+        <div><span class="font-medium">{{ l.name }}</span> <span class="text-xs text-slate-500">· {{ l.get_lab_type_display }} · Capacity {{ l.capacity }}</span></div>
+        <span class="text-xs text-brand-600">View →</span>
+      </a>
+      {% empty %}
+      <p class="text-sm text-slate-500">No labs registered.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent Experiments</h3>
+    <div class="space-y-1">
+      {% for e in recent_experiments %}
+      <div class="border-b border-slate-100 py-1.5 text-sm">
+        <div class="font-medium">{{ e.name }}</div>
+        <div class="text-xs text-slate-500">{{ e.lab.name }} · {{ e.scheduled_date|default:"Not scheduled" }} {% if e.completed %}· ✓ completed{% endif %}</div>
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No experiments.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% if open_incidents %}
+<div class="mt-6 bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3 text-sm">Open Lab Incidents</h3>
+  <div class="space-y-1">
+    {% for i in open_incidents %}
+    <div class="border-l-2 border-amber-400 px-3 py-1 text-sm">{{ i.description }} · {{ i.lab.name }} · {{ i.date }}</div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

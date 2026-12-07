@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Website Builder{% endblock %}
+{% block page_title %}School Website & Digital Presence{% endblock %}
+{% block page_subtitle %}Pages, news, events, gallery, enquiries, campaigns{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Pages</div><div class="text-2xl font-semibold text-slate-800">{{ pages|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">News Articles</div><div class="text-2xl font-semibold text-brand-600">{{ news|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Events</div><div class="text-2xl font-semibold text-slate-800">{{ events|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Website Enquiries</div><div class="text-2xl font-semibold text-emerald-600">{{ enquiries|length }}</div></div>
+</div>
+<div class="flex justify-end mb-3"><a href="{% url 'website:page_create' %}" class="px-4 py-2 bg-emerald-600 text-white rounded-md text-sm hover:bg-emerald-700">+ New Page</a></div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Pages</h3>
+    {% for p in pages %}<div class="flex justify-between border-b border-slate-100 py-2 text-sm">
+      <div><span class="font-medium">{{ p.title }}</span> <span class="text-xs text-slate-500">· {{ p.get_page_type_display }} · /{{ p.slug }}</span></div>
+      <span class="text-xs {% if p.is_published %}text-emerald-600{% else %}text-amber-600{% endif %}">{% if p.is_published %}Published{% else %}Draft{% endif %}</span>
+    </div>{% empty %}<p class="text-sm text-slate-500">No pages yet.</p>{% endfor %}
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent Website Enquiries</h3>
+    {% for e in enquiries %}<div class="border-b border-slate-100 py-2 text-sm">
+      <div class="font-medium">{{ e.student_first_name }} {{ e.student_last_name }} <span class="text-xs text-slate-500">· {{ e.class_applying|default:"" }}</span></div>
+      <div class="text-xs text-slate-500">Parent: {{ e.parent_name }} · {{ e.parent_phone }} · {{ e.submitted_at|date:"d M" }}</div>
+    </div>{% empty %}<p class="text-sm text-slate-500">No website enquiries.</p>{% endfor %}
+  </div>
+</div>
+<div class="mt-6 bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3 text-sm">Campaign Tracking</h3>
+  <div class="space-y-1">
+    {% for c in campaigns %}<div class="flex justify-between border-b border-slate-100 py-1.5 text-sm">
+      <div><span class="font-medium">{{ c.campaign_name }}</span> <span class="text-xs text-slate-500">· {{ c.source }} · {{ c.visits }} visits · {{ c.enquiries }} enquiries · {{ c.conversions }} conversions</span></div>
+      <span class="text-xs text-slate-500">Conversion: {{ c.conversion_rate|floatformat:1 }}%</span>
+    </div>{% empty %}<p class="text-sm text-slate-500">No campaigns.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

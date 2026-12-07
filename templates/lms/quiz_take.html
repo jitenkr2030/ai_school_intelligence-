@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Quiz: {{ quiz.title }}{% endblock %}
+{% block page_title %}Quiz: {{ quiz.title }}{% endblock %}
+{% block page_subtitle %}{{ quiz.questions.count }} questions · Max {{ quiz.total_marks }} · Pass {{ quiz.pass_marks }}{% endblock %}
+{% block content %}
+<form method="post" class="max-w-3xl space-y-4">
+{% csrf_token %}
+<div class="bg-white rounded-xl border border-slate-200 p-5">
+  <p class="text-sm text-slate-500 mb-2">Read each question and choose the correct option. Marks: {{ quiz.total_marks }}, Pass marks: {{ quiz.pass_marks }}.</p>
+  <div class="space-y-4">
+    {% for q in questions %}
+    <div class="border-b border-slate-100 pb-3">
+      <div class="font-medium text-slate-800 mb-2">{{ forloop.counter }}. {{ q.question_text }} <span class="text-xs text-slate-500">({{ q.marks }} marks)</span></div>
+      <div class="grid grid-cols-2 gap-2 text-sm">
+        <label class="flex items-center gap-2"><input type="radio" name="q_{{ q.id }}" value="A" required> A. {{ q.option_a }}</label>
+        <label class="flex items-center gap-2"><input type="radio" name="q_{{ q.id }}" value="B"> B. {{ q.option_b }}</label>
+        <label class="flex items-center gap-2"><input type="radio" name="q_{{ q.id }}" value="C"> C. {{ q.option_c }}</label>
+        <label class="flex items-center gap-2"><input type="radio" name="q_{{ q.id }}" value="D"> D. {{ q.option_d }}</label>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+<button class="px-4 py-2 bg-brand-600 text-white rounded-md text-sm hover:bg-brand-700">Submit Quiz</button>
+</form>
+{% endblock %}

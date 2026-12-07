@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Subscriptions{% endblock %}
+{% block page_title %}SaaS Subscriptions{% endblock %}
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b"><tr><th class="text-left px-4 py-3">Invoice #</th><th class="text-left px-4 py-3">School</th><th class="text-left px-4 py-3">Issue</th><th class="text-left px-4 py-3">Due</th><th class="text-left px-4 py-3">Plan</th><th class="text-right px-4 py-3">Amount</th><th class="text-left px-4 py-3">Status</th></tr></thead>
+      <tbody>
+        {% for inv in invoices %}
+        <tr class="border-b border-slate-100">
+          <td class="px-4 py-3 font-mono text-xs">{{ inv.invoice_number }}</td>
+          <td class="px-4 py-3 font-medium">{{ inv.school.name }}</td>
+          <td class="px-4 py-3 text-slate-500">{{ inv.issue_date }}</td>
+          <td class="px-4 py-3 text-slate-500">{{ inv.due_date }}</td>
+          <td class="px-4 py-3">{{ inv.plan_name }}</td>
+          <td class="px-4 py-3 text-right font-semibold">₹{{ inv.total_amount|intcomma }}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs {% if inv.status == 'paid' %}bg-emerald-100 text-emerald-700{% elif inv.status == 'overdue' %}bg-red-100 text-red-700{% else %}bg-amber-100 text-amber-700{% endif %}">{{ inv.get_status_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">No SaaS invoices.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

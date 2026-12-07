@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Hostel{% endblock %}
+{% block page_title %}Hostel & Residential Management{% endblock %}
+{% block page_subtitle %}Rooms, mess, attendance, visitors, complaints{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Hostels</div><div class="text-2xl font-semibold text-slate-800">{{ hostels|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Total Capacity</div><div class="text-2xl font-semibold text-brand-600">{{ total_capacity }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Occupied Beds</div><div class="text-2xl font-semibold text-emerald-600">{{ total_occupied }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Open Complaints</div><div class="text-2xl font-semibold text-red-600">{{ open_complaints }}</div></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Hostels</h3>
+    {% for h in hostels %}<a href="{% url 'hostel:detail' h.pk %}" class="flex justify-between border-b border-slate-100 py-2 hover:bg-slate-50 px-2">
+      <div><span class="font-medium">{{ h.name }}</span> <span class="text-xs text-slate-500">· Warden: {{ h.warden.get_full_name|default:"-" }}</span></div>
+      <span class="text-xs text-brand-600">View →</span>
+    </a>{% empty %}<p class="text-sm text-slate-500">No hostels.</p>{% endfor %}
+  </div>
+  <div class="space-y-4">
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Pending Hostel Leaves ({{ pending_leaves }})</h3>
+      {% for l in recent_leaves %}<div class="border-b border-slate-100 py-1.5 text-sm">
+        <div class="font-medium">{{ l.student.full_name }}</div>
+        <div class="text-xs text-slate-500">{{ l.from_date }} to {{ l.to_date }} · {{ l.reason }} · <span class="px-2 py-0.5 rounded-full text-xs {% if l.status == 'approved' %}bg-emerald-100 text-emerald-700{% elif l.status == 'rejected' %}bg-red-100 text-red-700{% else %}bg-amber-100 text-amber-700{% endif %}">{{ l.get_status_display }}</span></div>
+      </div>{% empty %}<p class="text-sm text-slate-500">No leave requests.</p>{% endfor %}
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent Visitors</h3>
+      {% for v in recent_visitors %}<div class="border-b border-slate-100 py-1.5 text-sm">
+        <div class="font-medium">{{ v.visitor_name }} → {{ v.student.full_name }}</div>
+        <div class="text-xs text-slate-500">{{ v.visit_date|date:"d M, H:i" }} · {{ v.relation }}</div>
+      </div>{% empty %}<p class="text-sm text-slate-500">No visitors.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

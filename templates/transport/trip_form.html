@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}New Trip{% endblock %}
+{% block page_title %}Schedule Trip{% endblock %}
+{% block content %}
+<form method="post" class="bg-white rounded-xl border border-slate-200 p-5 max-w-xl space-y-4">
+{% csrf_token %}
+<div>
+  <label class="block text-xs text-slate-500 mb-1">Route *</label>
+  <select name="route" required class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm">
+    <option value="">— Select Route —</option>{% for r in routes %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
+  </select>
+</div>
+<div>
+  <label class="block text-xs text-slate-500 mb-1">Direction</label>
+  <select name="direction" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm">{% for v, l in direction_choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+</div>
+<div>
+  <label class="block text-xs text-slate-500 mb-1">Trip Date</label>
+  <input type="date" name="trip_date" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm">
+</div>
+<button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-md text-sm hover:bg-brand-700">Schedule</button>
+<a href="{% url 'transport:home' %}" class="ml-2 px-4 py-2 bg-slate-100 text-slate-700 rounded-md text-sm">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ hostel.name }}{% endblock %}
+{% block page_title %}{{ hostel.name }}{% endblock %}
+{% block page_subtitle %}Capacity {{ hostel.capacity }} · Warden {{ hostel.warden.get_full_name|default:"-" }}{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Rooms ({{ rooms|length }})</h3>
+    <div class="space-y-1">
+      {% for r in rooms %}<div class="flex justify-between text-sm border-b border-slate-100 py-1.5">
+        <div><span class="font-medium">{{ r.room_number }}</span> <span class="text-xs text-slate-500">· {{ r.occupied }}/{{ r.capacity }} occupied {% if r.is_ac %}· AC{% endif %}</span></div>
+        <span class="text-xs text-slate-500">Floor {{ r.floor.name|default:"-" }}</span>
+      </div>{% empty %}<p class="text-sm text-slate-500">No rooms.</p>{% endfor %}
+    </div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Mess Menu</h3>
+    {% for m in mess %}<div class="border-b border-slate-100 py-2 text-sm">
+      <div class="font-medium">{{ m.date }}</div>
+      <div class="text-xs text-slate-500 mt-1">B: {{ m.breakfast|default:"-" }}</div>
+      <div class="text-xs text-slate-500">L: {{ m.lunch|default:"-" }}</div>
+      <div class="text-xs text-slate-500">S: {{ m.snacks|default:"-" }}</div>
+      <div class="text-xs text-slate-500">D: {{ m.dinner|default:"-" }}</div>
+    </div>{% empty %}<p class="text-sm text-slate-500">No mess menu.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

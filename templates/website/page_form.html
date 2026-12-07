@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}New Page{% endblock %}
+{% block page_title %}Create Website Page{% endblock %}
+{% block content %}
+<form method="post" class="bg-white rounded-xl border border-slate-200 p-5 max-w-3xl space-y-3">
+{% csrf_token %}
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+  <div><label class="block text-xs text-slate-500 mb-1">Title *</label><input type="text" name="title" required class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></div>
+  <div><label class="block text-xs text-slate-500 mb-1">Slug</label><input type="text" name="slug" placeholder="auto from title" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></div>
+  <div><label class="block text-xs text-slate-500 mb-1">Page Type</label><select name="page_type" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm">{% for v, l in page_types %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+  <div class="flex items-end"><label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_published"> Publish immediately</label></div>
+</div>
+<div><label class="block text-xs text-slate-500 mb-1">Body HTML</label><textarea name="body_html" rows="8" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm font-mono"></textarea></div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+  <div><label class="block text-xs text-slate-500 mb-1">SEO Title</label><input type="text" name="seo_title" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></div>
+  <div><label class="block text-xs text-slate-500 mb-1">SEO Description</label><input type="text" name="seo_description" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></div>
+  <div><label class="block text-xs text-slate-500 mb-1">SEO Keywords</label><input type="text" name="seo_keywords" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></div>
+</div>
+<button class="px-4 py-2 bg-brand-600 text-white rounded-md text-sm hover:bg-brand-700">Create Page</button>
+<a href="{% url 'website:home' %}" class="ml-2 px-4 py-2 bg-slate-100 text-slate-700 rounded-md text-sm">Cancel</a>
+</form>
+{% endblock %}

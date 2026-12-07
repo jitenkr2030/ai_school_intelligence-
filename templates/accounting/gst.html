@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}GST Filings{% endblock %}
+{% block page_title %}GST Filings{% endblock %}
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b"><tr><th class="text-left px-4 py-3">Period</th><th class="text-left px-4 py-3">Type</th><th class="text-right px-4 py-3">Taxable</th><th class="text-right px-4 py-3">Output GST</th><th class="text-right px-4 py-3">ITC</th><th class="text-right px-4 py-3">Net</th><th class="text-left px-4 py-3">Status</th></tr></thead>
+    <tbody>
+      {% for f in filings %}<tr class="border-b border-slate-100"><td class="px-4 py-3">{{ f.period_month }}/{{ f.period_year }}</td><td class="px-4 py-3">{{ f.return_type }}</td><td class="px-4 py-3 text-right">{{ f.taxable_value|floatformat:0 }}</td><td class="px-4 py-3 text-right">{{ f.output_gst|floatformat:0 }}</td><td class="px-4 py-3 text-right">{{ f.input_tax_credit|floatformat:0 }}</td><td class="px-4 py-3 text-right font-semibold">{{ f.net_payable|floatformat:0 }}</td><td class="px-4 py-3">{% if f.is_filed %}<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Filed</span>{% else %}<span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Pending</span>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">No GST filings.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

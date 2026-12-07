@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Security Dashboard{% endblock %}
+{% block page_title %}{{ dashboard_role }}{% endblock %}
+{% block page_subtitle %}Camera health, alerts and incident response{% endblock %}
+{% block content %}
+{% include "dashboard/_kpi_cards.html" %}
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3">Camera Status</h3>
+    <div class="space-y-2">
+      {% for c in cameras %}
+      <div class="flex items-center justify-between border-b border-slate-100 py-2">
+        <div>
+          <div class="font-medium text-slate-800">{{ c.name }}</div>
+          <div class="text-xs text-slate-500">{{ c.location }}</div>
+        </div>
+        <span class="text-xs px-2 py-0.5 rounded-full {% if c.status == 'online' %}bg-emerald-100 text-emerald-700{% elif c.status == 'offline' %}bg-red-100 text-red-700{% else %}bg-amber-100 text-amber-700{% endif %}">{{ c.get_status_display }}</span>
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No cameras registered.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3">Recent Camera Alerts</h3>
+    <p class="text-xs text-slate-500 mb-3">All alerts require human review before action.</p>
+    <div class="space-y-2">
+      {% for a in alerts %}
+      <div class="border-l-2 border-amber-400 bg-amber-50 px-3 py-2 rounded-r">
+        <div class="text-sm font-medium text-slate-800">{{ a.get_alert_type_display }}</div>
+        <div class="text-xs text-slate-500">{{ a.camera.name }} · {{ a.timestamp|date:"d M, H:i" }}</div>
+        {% if not a.reviewed %}<span class="text-[10px] text-amber-700">Needs review</span>{% endif %}
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No alerts.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="mt-6 bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3">Open Incidents</h3>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-xs text-slate-500 border-b border-slate-200"><tr><th class="text-left py-2">Category</th><th class="text-left py-2">Severity</th><th class="text-left py-2">Location</th><th class="text-left py-2">Date</th><th class="text-left py-2">Status</th></tr></thead>
+      <tbody>
+        {% for i in open_incidents %}
+        <tr class="border-b border-slate-100">
+          <td class="py-2">{{ i.get_category_display }}</td>
+          <td class="py-2"><span class="px-2 py-0.5 rounded-full text-xs {% if i.severity == 'critical' %}bg-red-100 text-red-700{% elif i.severity == 'high' %}bg-orange-100 text-orange-700{% elif i.severity == 'medium' %}bg-amber-100 text-amber-700{% else %}bg-slate-100 text-slate-700{% endif %}">{{ i.get_severity_display }}</span></td>
+          <td class="py-2">{{ i.location }}</td>
+          <td class="py-2 text-slate-500">{{ i.incident_date }}</td>
+          <td class="py-2"><span class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">{{ i.get_status_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="py-4 text-center text-slate-500">No open incidents.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

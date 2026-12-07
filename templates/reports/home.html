@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Reports & BI{% endblock %}
+{% block page_title %}Reports & Business Intelligence{% endblock %}
+{% block page_subtitle %}Pre-built reports{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+  {% for slug, label in reports %}
+  <a href="{% url 'reports:view' slug %}" class="bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md transition">
+    <div class="text-sm font-semibold text-slate-800">{{ label }}</div>
+    <div class="text-xs text-brand-600 mt-1">View →</div>
+  </a>
+  {% endfor %}
+</div>
+<div class="mt-6 bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 text-sm mb-2">BI features</h3>
+  <ul class="text-xs text-slate-700 space-y-1">
+    <li>• 18 pre-built reports covering enrolment, attendance, finance, academic, transport, safety and library</li>
+    <li>• CSV export from each report (top-right download button on the report page)</li>
+    <li>• Filter by current academic year where applicable</li>
+    <li>• Permission-aware — only users with the <em>reports</em> module access see this page</li>
+    <li>• Custom report builder, dashboard sharing and scheduled exports can be added per blueprint section 32</li>
+  </ul>
+</div>
+{% endblock %}

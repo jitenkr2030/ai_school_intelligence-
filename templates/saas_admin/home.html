@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}SaaS Admin Portal{% endblock %}
+{% block page_title %}SaaS Super Admin Portal{% endblock %}
+{% block page_subtitle %}Tenant schools, subscriptions, billing{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Total Schools</div><div class="text-2xl font-semibold text-slate-800">{{ total_schools }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Active</div><div class="text-2xl font-semibold text-emerald-600">{{ active_subs }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Trial</div><div class="text-2xl font-semibold text-amber-600">{{ trial }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Total Students</div><div class="text-2xl font-semibold text-brand-600">{{ total_students|intcomma }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Total Users</div><div class="text-2xl font-semibold text-slate-800">{{ total_users|intcomma }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">MRR (est.)</div><div class="text-2xl font-semibold text-emerald-600">₹{{ mrr|intcomma }}</div></div>
+</div>
+
+<div class="flex justify-end mb-3"><a href="{% url 'saas_admin:school_create' %}" class="px-4 py-2 bg-emerald-600 text-white rounded-md text-sm hover:bg-emerald-700">+ Onboard New School</a></div>
+
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b"><tr><th class="text-left px-4 py-3">School</th><th class="text-left px-4 py-3">Code</th><th class="text-left px-4 py-3">City</th><th class="text-left px-4 py-3">Plan</th><th class="text-left px-4 py-3">Status</th><th class="text-right px-4 py-3">Students</th><th class="text-right px-4 py-3">Users</th><th class="text-left px-4 py-3"></th></tr></thead>
+      <tbody>
+        {% for s in schools %}
+        <tr class="border-b border-slate-100 hover:bg-slate-50">
+          <td class="px-4 py-3 font-medium">{{ s.name }}</td>
+          <td class="px-4 py-3 font-mono text-xs">{{ s.code }}</td>
+          <td class="px-4 py-3">{{ s.city|default:"-" }}</td>
+          <td class="px-4 py-3 capitalize">{{ s.plan }}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs {% if s.status == 'active' %}bg-emerald-100 text-emerald-700{% elif s.status == 'trial' %}bg-amber-100 text-amber-700{% elif s.status == 'suspended' %}bg-red-100 text-red-700{% else %}bg-slate-100 text-slate-700{% endif %}">{{ s.get_status_display }}</span></td>
+          <td class="px-4 py-3 text-right">{{ s.students.count }}</td>
+          <td class="px-4 py-3 text-right">{{ s.users.count }}</td>
+          <td class="px-4 py-3"><a href="{% url 'saas_admin:school_detail' s.pk %}" class="text-brand-600 hover:underline text-xs">Manage →</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">No schools onboarded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

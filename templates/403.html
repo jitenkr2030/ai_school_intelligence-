@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Access Denied{% endblock %}
+{% block page_title %}Access Denied{% endblock %}
+{% block content %}
+<div class="max-w-xl mx-auto text-center py-12">
+  <div class="text-6xl font-bold text-red-500 mb-4">403</div>
+  <h2 class="text-xl font-semibold text-slate-800 mb-2">You do not have access to this module</h2>
+  <p class="text-slate-600 mb-4">Your role does not grant access to <span class="font-mono bg-slate-100 px-2 py-0.5 rounded">{{ module_code|default:"this section" }}</span>.</p>
+  <a href="/" class="inline-block px-4 py-2 bg-brand-600 text-white rounded-md text-sm hover:bg-brand-700">Back to Dashboard</a>
+</div>
+{% endblock %}

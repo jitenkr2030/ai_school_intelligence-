@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Register Incident{% endblock %}
+{% block page_title %}Register Safety Incident{% endblock %}
+{% block content %}
+<form method="post" class="space-y-4 max-w-3xl">
+{% csrf_token %}
+<div class="bg-white rounded-xl border border-slate-200 p-5">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div><label class="block text-xs text-slate-500 mb-1">Category *</label>
+      <select name="category" required class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm">
+        {% for v, l in category_choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label class="block text-xs text-slate-500 mb-1">Severity</label>
+      <select name="severity" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm">
+        {% for v, l in severity_choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label class="block text-xs text-slate-500 mb-1">Location</label><input type="text" name="location" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></div>
+    <div><label class="block text-xs text-slate-500 mb-1">Date</label><input type="date" name="incident_date" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></div>
+    <div><label class="block text-xs text-slate-500 mb-1">Time</label><input type="time" name="incident_time" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></div>
+  </div>
+</div>
+<div class="bg-white rounded-xl border border-slate-200 p-5">
+  <div class="mb-3"><label class="block text-xs text-slate-500 mb-1">Description *</label><textarea name="description" rows="3" required class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></textarea></div>
+  <div class="mb-3"><label class="block text-xs text-slate-500 mb-1">Evidence / CCTV Reference</label><textarea name="evidence" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></textarea></div>
+</div>
+<div class="flex justify-end gap-2">
+  <a href="{% url 'safety:home' %}" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-md text-sm">Cancel</a>
+  <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-md text-sm hover:bg-brand-700">Register Incident</button>
+</div>
+</form>
+{% endblock %}

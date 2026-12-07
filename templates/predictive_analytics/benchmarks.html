@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Benchmarks{% endblock %}
+{% block page_title %}Branch Benchmarks{% endblock %}
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b"><tr><th class="text-left px-4 py-3">Branch</th><th class="text-left px-4 py-3">Metric</th><th class="text-right px-4 py-3">Value</th><th class="text-left px-4 py-3">Period</th><th class="text-left px-4 py-3">Notes</th></tr></thead>
+    <tbody>
+      {% for b in benchmarks %}<tr class="border-b border-slate-100"><td class="px-4 py-3">{{ b.branch_label }}</td><td class="px-4 py-3">{{ b.metric }}</td><td class="px-4 py-3 text-right font-semibold">{{ b.value|floatformat:0 }}</td><td class="px-4 py-3 text-xs text-slate-500">{{ b.period_label|default:"" }}</td><td class="px-4 py-3 text-xs text-slate-500">{{ b.notes|truncatechars:80 }}</td></tr>
+      {% empty %}<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">No benchmarks.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

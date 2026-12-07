@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}GPS Tracking{% endblock %}
+{% block page_title %}Real-time GPS Bus Tracking{% endblock %}
+{% block page_subtitle %}Live positions, route deviations, boarding events{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Active Buses</div><div class="text-2xl font-semibold text-slate-800">{{ bus_positions|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Today's Trips</div><div class="text-2xl font-semibold text-brand-600">{{ today_trips|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Route Deviations</div><div class="text-2xl font-semibold text-red-600">{{ deviations|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Unverified Boardings</div><div class="text-2xl font-semibold text-amber-600">{{ unverified }}</div></div>
+</div>
+<div class="bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3 text-sm">Live Bus Positions</h3>
+  <div class="space-y-2">
+    {% for bp in bus_positions %}<a href="{% url 'gps_tracking:bus_track' bp.bus.pk %}" class="flex justify-between border-b border-slate-100 py-2 hover:bg-slate-50 px-2">
+      <div><span class="font-medium">{{ bp.bus.registration_number }}</span> <span class="text-xs text-slate-500">· {{ bp.bus.model }}</span>
+      {% if bp.position %}<div class="text-xs text-slate-500 mt-1">📍 {{ bp.position.latitude }}, {{ bp.position.longitude }} · {{ bp.position.speed_kmph }} kmph · {{ bp.position.recorded_at|date:"H:i" }}</div>{% endif %}
+      </div>
+      <span class="text-xs text-brand-600">Track →</span>
+    </a>{% empty %}<p class="text-sm text-slate-500">No active buses.</p>{% endfor %}
+  </div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent Boarding Events</h3>
+    {% for b in boarding_today %}<div class="border-b border-slate-100 py-1.5 text-sm">
+      <div class="flex justify-between"><span class="font-medium">{{ b.student.full_name }}</span><span class="text-xs text-slate-500">{{ b.timestamp|date:"H:i" }}</span></div>
+      <div class="text-xs text-slate-500">{{ b.bus.registration_number }} · {{ b.get_event_type_display }} · {{ b.get_verification_method_display }} {% if not b.is_verified %}· ⚠ unverified{% endif %}</div>
+    </div>{% empty %}<p class="text-sm text-slate-500">No boarding events today.</p>{% endfor %}
+    <a href="{% url 'gps_tracking:boarding' %}" class="block mt-2 text-xs text-brand-600">All boarding events →</a>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Active Route Deviations</h3>
+    {% for d in deviations %}<div class="border-l-2 border-red-400 bg-red-50 px-3 py-1.5 mb-1 text-sm">
+      <div class="font-medium">{{ d.bus.registration_number }} · {{ d.deviation_meters }}m off-route</div>
+      <div class="text-xs text-slate-500">{{ d.created_at|date:"d M, H:i" }} · {{ d.get_severity_display }}</div>
+    </div>{% empty %}<p class="text-sm text-slate-500">No deviations.</p>{% endfor %}
+    <a href="{% url 'gps_tracking:deviations' %}" class="block mt-2 text-xs text-brand-600">All deviations →</a>
+  </div>
+</div>
+{% endblock %}

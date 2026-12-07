@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ inv.invoice_number }}{% endblock %}
+{% block page_title %}Invoice {{ inv.invoice_number }}{% endblock %}
+{% block page_subtitle %}{{ inv.student.full_name }} · Issued {{ inv.issue_date }}{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-6">
+    <div class="flex justify-between items-start mb-4">
+      <div>
+        <div class="text-xs text-slate-500">Invoice To</div>
+        <div class="font-semibold text-slate-800 text-lg">{{ inv.student.full_name }}</div>
+        <div class="text-xs text-slate-500">{{ inv.student.class_obj.name|default:"" }} – {{ inv.student.section.name|default:"" }} · Admission #{{ inv.student.admission_number }}</div>
+      </div>
+      <div class="text-right">
+        <div class="text-xs text-slate-500">Status</div>
+        <span class="px-3 py-1 rounded-full text-sm {% if inv.status == 'paid' %}bg-emerald-100 text-emerald-700{% elif inv.status == 'overdue' %}bg-red-100 text-red-700{% elif inv.status == 'partial' %}bg-amber-100 text-amber-700{% else %}bg-slate-100 text-slate-700{% endif %}">{{ inv.get_status_display }}</span>
+      </div>
+    </div>
+    <table class="w-full text-sm mb-4">
+      <thead class="text-xs text-slate-500 border-b"><tr><th class="text-left py-2">Component</th><th class="text-right py-2">Amount</th></tr></thead>
+      <tbody>
+        {% for label, val in fee_components %}
+        <tr class="border-b border-slate-100"><td class="py-2">{{ label }}</td><td class="py-2 text-right">₹{{ val|intcomma }}</td></tr>
+        {% endfor %}
+        {% if inv.discount_amount > 0 %}<tr class="border-b border-slate-100"><td class="py-2 text-emerald-700">Discount</td><td class="py-2 text-right text-emerald-700">-₹{{ inv.discount_amount|intcomma }}</td></tr>{% endif %}
+        {% if inv.late_fee > 0 %}<tr class="border-b border-slate-100"><td class="py-2 text-amber-700">Late Fee</td><td class="py-2 text-right text-amber-700">₹{{ inv.late_fee|intcomma }}</td></tr>{% endif %}
+        <tr class="bg-slate-50"><td class="py-2 font-semibold">Total</td><td class="py-2 text-right font-semibold">₹{{ inv.total_amount|intcomma }}</td></tr>
+        <tr><td class="py-2 text-emerald-700">Paid</td><td class="py-2 text-right text-emerald-700 font-semibold">₹{{ inv.paid_amount|intcomma }}</td></tr>
+        <tr class="bg-amber-50"><td class="py-2 font-semibold text-amber-800">Balance Due</td><td class="py-2 text-right font-semibold text-amber-800">₹{{ inv.balance|intcomma }}</td></tr>
+      </tbody>
+    </table>
+    <div class="text-xs text-slate-500">Due date: {{ inv.due_date }} · Academic year: {{ inv.academic_year.name|default:"" }}</div>
+  </div>
+
+  <div class="space-y-4">
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Record Payment</h3>
+      {% if inv.balance > 0 %}
+      <form method="post" class="space-y-3">
+        {% csrf_token %}
+        <div><label class="block text-xs text-slate-500 mb-1">Amount *</label><input type="number" step="0.01" name="amount" max="{{ inv.balance }}" required class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></div>
+        <div><label class="block text-xs text-slate-500 mb-1">Mode</label><select name="payment_mode" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm">{% for v, l in payment_modes %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+        <div><label class="block text-xs text-slate-500 mb-1">Reference No.</label><input type="text" name="reference_no" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></div>
+        <button type="submit" class="w-full px-4 py-2 bg-emerald-600 text-white rounded-md text-sm hover:bg-emerald-700">Record Payment</button>
+      </form>
+      {% else %}
+      <p class="text-sm text-emerald-700">Invoice fully paid.</p>
+      {% endif %}
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Payment History</h3>
+      <div class="space-y-2">
+        {% for p in payments %}
+        <div class="border-b border-slate-100 py-2 text-sm">
+          <div class="flex justify-between"><span class="font-semibold text-emerald-700">₹{{ p.amount|intcomma }}</span><span class="text-xs text-slate-500">{{ p.payment_date }}</span></div>
+          <div class="text-xs text-slate-500">{{ p.get_payment_mode_display }} {% if p.reference_no %}· {{ p.reference_no }}{% endif %}</div>
+        </div>
+        {% empty %}
+        <p class="text-sm text-slate-500">No payments yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

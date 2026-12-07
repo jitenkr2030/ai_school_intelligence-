@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Owner Dashboard{% endblock %}
+{% block page_title %}{{ dashboard_role }}{% endblock %}
+{% block page_subtitle %}Group performance, revenue, costs, strategic KPIs{% endblock %}
+{% block content %}
+{% include "dashboard/_kpi_cards.html" %}
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-2">Salary-to-Revenue Ratio</h3>
+    <p class="text-xs text-slate-500 mb-3">Healthy range is typically 40-55% for schools.</p>
+    <div class="flex items-end gap-2 h-32">
+      <div class="flex-1 bg-emerald-100 rounded-t" style="height: 100%"><div class="text-center text-xs text-emerald-700 pt-2">Revenue</div></div>
+      <div class="flex-1 bg-amber-100 rounded-t" style="height: {{ salary_ratio }}%"><div class="text-center text-xs text-amber-700 pt-1">Salary</div></div>
+    </div>
+    <div class="mt-3 text-sm text-slate-600">Salary ratio this month: <span class="font-semibold">{{ salary_ratio|floatformat:1 }}%</span></div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-2">Admissions Funnel (Month)</h3>
+    <div class="space-y-3 mt-4">
+      <div>
+        <div class="flex justify-between text-xs mb-1"><span>Enquiries</span><span class="font-semibold">{{ enquiries_month }}</span></div>
+        <div class="w-full bg-slate-100 rounded-full h-3"><div class="bg-brand-500 h-3 rounded-full" style="width: 100%"></div></div>
+      </div>
+      <div>
+        <div class="flex justify-between text-xs mb-1"><span>Admitted</span><span class="font-semibold">{{ admissions_month }}</span></div>
+        <div class="w-full bg-slate-100 rounded-full h-3"><div class="bg-emerald-500 h-3 rounded-full" style="width: {% if enquiries_month %}{% widthratio admissions_month enquiries_month 100 %}{% else %}0{% endif %}%"></div></div>
+      </div>
+    </div>
+    <a href="{% url 'admissions:home' %}" class="block mt-4 text-xs text-brand-600 hover:underline">View admission pipeline →</a>
+  </div>
+</div>
+
+<div class="mt-6 bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3">Strategic Insights</h3>
+  <ul class="text-sm text-slate-700 space-y-2">
+    <li>• Cost per student this month is computed from operating expenses and active enrolment.</li>
+    <li>• Salary-to-revenue ratio benchmarks against Indian K-12 school norms (40–55%).</li>
+    <li>• Conversion rate measures enquiry-to-admission across the academic year.</li>
+    <li>• Ask the AI Assistant for natural-language queries on any of these KPIs.</li>
+  </ul>
+</div>
+{% endblock %}

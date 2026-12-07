@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Biometric & RFID{% endblock %}
+{% block page_title %}Biometric & RFID Integration{% endblock %}
+{% block page_subtitle %}Devices, punch logs, RFID card inventory{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Devices</div><div class="text-2xl font-semibold text-slate-800">{{ devices|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Recent Punches</div><div class="text-2xl font-semibold text-brand-600">{{ recent_logs|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Unmatched Punches</div><div class="text-2xl font-semibold text-amber-600">{{ unmatched }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">RFID Cards</div><div class="text-2xl font-semibold text-slate-800">{{ cards|length }}</div></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Devices</h3>
+    {% for d in devices %}<a href="{% url 'biometric:device_detail' d.pk %}" class="flex justify-between border-b border-slate-100 py-2 hover:bg-slate-50 px-2">
+      <div><span class="font-medium">{{ d.name }}</span> <span class="text-xs text-slate-500">· {{ d.get_device_type_display }} · {{ d.location|default:"" }}</span></div>
+      <span class="text-xs {% if d.is_active %}text-emerald-600{% else %}text-slate-400{% endif %}">{% if d.is_active %}Online{% else %}Offline{% endif %}</span>
+    </a>{% empty %}<p class="text-sm text-slate-500">No devices.</p>{% endfor %}
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent Punch Logs</h3>
+    <div class="space-y-1">
+      {% for l in recent_logs %}<div class="border-b border-slate-100 py-1.5 text-sm">
+        <div class="flex justify-between"><span class="font-mono text-xs">{{ l.biometric_id }}</span><span class="text-xs text-slate-500">{{ l.punch_time|date:"d M, H:i" }}</span></div>
+        <div class="text-xs text-slate-500">{{ l.punch_type }} · {% if l.is_matched %}{% if l.matched_user %}{{ l.matched_user.email }}{% elif l.matched_student %}{{ l.matched_student.full_name }}{% elif l.matched_employee %}{{ l.matched_employee.full_name }}{% else %}matched{% endif %}{% else %}<span class="text-amber-600">unmatched</span>{% endif %}</div>
+      </div>{% empty %}<p class="text-sm text-slate-500">No punch logs.</p>{% endfor %}
+    </div>
+    <a href="{% url 'biometric:logs' %}" class="block mt-2 text-xs text-brand-600">All logs →</a>
+  </div>
+</div>
+{% endblock %}

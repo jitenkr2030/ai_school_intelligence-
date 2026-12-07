@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ survey.title }}{% endblock %}
+{% block page_title %}{{ survey.title }}{% endblock %}
+{% block page_subtitle %}{{ survey.get_survey_type_display }} · {{ survey.responses.count }} responses{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Questions ({{ questions|length }})</h3>
+    <div class="space-y-2">
+      {% for q in questions %}<div class="border-b border-slate-100 py-1.5 text-sm">
+        <div class="font-medium">{{ q.question_text }} <span class="text-xs text-slate-500">· {{ q.get_question_type_display }} {% if q.is_required %}· required{% endif %}</span></div>
+      </div>{% endfor %}
+    </div>
+    <a href="{% url 'surveys:take' survey.pk %}" class="inline-block mt-3 px-4 py-2 bg-brand-600 text-white rounded-md text-sm">Take this Survey</a>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent Responses ({{ responses|length }})</h3>
+    <div class="space-y-1">
+      {% for r in responses %}<div class="border-b border-slate-100 py-1.5 text-sm">
+        <div class="flex justify-between"><span class="text-slate-700">{% if r.is_anonymous %}Anonymous{% else %}{{ r.respondent.email|default:r.respondent_label }}{% endif %}</span><span class="text-xs text-slate-500">{{ r.submitted_at|date:"d M" }}</span></div>
+        <div class="text-xs text-slate-500">{{ r.answers.count }} answers {% if r.is_resolved %}· resolved{% endif %}</div>
+      </div>{% empty %}<p class="text-sm text-slate-500">No responses yet.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

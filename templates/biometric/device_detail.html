@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ device.name }}{% endblock %}
+{% block page_title %}{{ device.name }}{% endblock %}
+{% block page_subtitle %}{{ device.get_device_type_display }} · {{ device.location|default:"" }}{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Device Info</h3>
+    <div class="space-y-2 text-sm">
+      <div class="flex justify-between"><span class="text-slate-500">Type</span><span>{{ device.get_device_type_display }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Vendor</span><span>{{ device.vendor|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Serial</span><span class="font-mono text-xs">{{ device.serial_number|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">API Endpoint</span><span class="font-mono text-xs">{{ device.api_endpoint|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Last Sync</span><span>{{ device.last_sync_at|default:"Never" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Status</span><span>{% if device.is_active %}Online{% else %}Offline{% endif %}</span></div>
+    </div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Enrolled Users ({{ enrollments|length }})</h3>
+    <div class="space-y-1">
+      {% for e in enrollments %}<div class="border-b border-slate-100 py-1.5 text-sm">
+        <div class="flex justify-between"><span class="font-mono text-xs">{{ e.biometric_id }}</span><span class="text-xs text-slate-500">{% if e.user %}{{ e.user.email }}{% elif e.student %}{{ e.student.full_name }}{% elif e.employee %}{{ e.employee.full_name }}{% endif %}</span></div>
+      </div>{% empty %}<p class="text-sm text-slate-500">No enrollments.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+<div class="mt-6 bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent Punch Logs ({{ logs|length }})</h3>
+  <div class="space-y-1">
+    {% for l in logs %}<div class="border-b border-slate-100 py-1.5 text-sm">
+      <div class="flex justify-between"><span class="font-mono text-xs">{{ l.biometric_id }}</span><span class="text-xs text-slate-500">{{ l.punch_time|date:"d M, H:i:s" }} · {{ l.punch_type }}</span></div>
+    </div>{% empty %}<p class="text-sm text-slate-500">No logs.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

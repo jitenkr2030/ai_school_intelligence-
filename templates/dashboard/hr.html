@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}HR Dashboard{% endblock %}
+{% block page_title %}{{ dashboard_role }}{% endblock %}
+{% block page_subtitle %}Staff and payroll overview{% endblock %}
+{% block content %}
+{% include "dashboard/_kpi_cards.html" %}
+
+<div class="bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3">Department-wise Staffing</h3>
+  <div class="space-y-2">
+    {% for d in departments %}
+    <div class="flex items-center gap-3">
+      <div class="w-40 text-sm text-slate-700">{{ d.name }}</div>
+      <div class="flex-1 bg-slate-100 rounded-full h-2.5 overflow-hidden">
+        <div class="bg-brand-500 h-2.5 rounded-full" style="width: {% widthratio d.emp_count 20 100 %}%"></div>
+      </div>
+      <div class="w-12 text-right text-sm text-slate-600 font-medium">{{ d.emp_count }}</div>
+    </div>
+    {% empty %}
+    <p class="text-sm text-slate-500">No departments yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

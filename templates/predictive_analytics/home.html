@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Predictive Analytics{% endblock %}
+{% block page_title %}AI Predictive Analytics & Decision Intelligence{% endblock %}
+{% block page_subtitle %}Forecasts, what-if simulations, anomalies, benchmarks, summaries{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Forecasts</div><div class="text-2xl font-semibold text-slate-800">{{ forecasts|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Scenarios</div><div class="text-2xl font-semibold text-brand-600">{{ scenarios|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Open Anomalies</div><div class="text-2xl font-semibold text-amber-600">{{ anomalies|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Benchmarks</div><div class="text-2xl font-semibold text-slate-800">{{ benchmarks|length }}</div></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent Forecasts</h3>
+    {% for f in forecasts %}<div class="border-b border-slate-100 py-1.5 text-sm">
+      <div class="flex justify-between"><span class="font-medium">{{ f.get_metric_display }}</span><span class="text-xs text-slate-500">{{ f.period_label }}</span></div>
+      <div class="text-xs text-slate-500">Forecast: {{ f.forecast_value }} ({{ f.confidence_pct }}% confidence) · {{ f.methodology }}</div>
+    </div>{% empty %}<p class="text-sm text-slate-500">No forecasts.</p>{% endfor %}
+    <a href="{% url 'predictive_analytics:forecasts' %}" class="block mt-2 text-xs text-brand-600">All forecasts →</a>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">What-If Scenarios</h3>
+    {% for s in scenarios %}<div class="border-b border-slate-100 py-1.5 text-sm">
+      <div class="flex justify-between"><span class="font-medium">{{ s.name }}</span><span class="text-xs text-slate-500">{{ s.created_at|date:"d M" }}</span></div>
+      <div class="text-xs text-slate-500">Surplus: ₹{{ s.projected_surplus|floatformat:0 }} · Rev: ₹{{ s.projected_revenue|floatformat:0 }} · Exp: ₹{{ s.projected_expenses|floatformat:0 }}</div>
+    </div>{% empty %}<p class="text-sm text-slate-500">No scenarios.</p>{% endfor %}
+    <a href="{% url 'predictive_analytics:scenarios' %}" class="block mt-2 text-xs text-brand-600">All scenarios →</a>
+  </div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Open Anomalies</h3>
+    {% for a in anomalies %}<div class="border-l-2 border-amber-400 bg-amber-50 px-3 py-1.5 mb-1">
+      <div class="text-sm font-medium">{{ a.get_domain_display }} · {{ a.get_severity_display }}</div>
+      <div class="text-xs text-slate-700">{{ a.description }}</div>
+      <div class="text-xs text-slate-500">Expected: {{ a.expected_value }}, Observed: {{ a.metric_value }}, Deviation: {{ a.deviation_pct }}%</div>
+    </div>{% empty %}<p class="text-sm text-slate-500">No anomalies.</p>{% endfor %}
+    <a href="{% url 'predictive_analytics:anomalies' %}" class="block mt-2 text-xs text-brand-600">All anomalies →</a>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Branch Benchmarks</h3>
+    {% for b in benchmarks %}<div class="border-b border-slate-100 py-1.5 text-sm">
+      <div class="flex justify-between"><span class="font-medium">{{ b.branch_label }} · {{ b.metric }}</span><span class="text-xs text-slate-500">{{ b.period_label|default:"" }}</span></div>
+      <div class="text-xs text-slate-500">Value: {{ b.value }}</div>
+    </div>{% empty %}<p class="text-sm text-slate-500">No benchmarks.</p>{% endfor %}
+    <a href="{% url 'predictive_analytics:benchmarks' %}" class="block mt-2 text-xs text-brand-600">All benchmarks →</a>
+  </div>
+</div>
+{% if summaries %}
+<div class="mt-6 bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3 text-sm">Auto-Generated Management Summaries</h3>
+  {% for s in summaries %}<details class="border-b border-slate-100 py-2"><summary class="text-sm font-medium cursor-pointer">{{ s.period_label }} · {{ s.generated_at|date:"d M Y" }}</summary><div class="mt-2 text-sm text-slate-700 whitespace-pre-line">{{ s.summary_text }}</div></details>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

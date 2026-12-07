@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}RAG Knowledge Base{% endblock %}
+{% block page_title %}RAG Knowledge Base & AI Assistant{% endblock %}
+{% block page_subtitle %}Knowledge base admin, RAG-enhanced queries, model config{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">KB Documents</div><div class="text-2xl font-semibold text-slate-800">{{ kb|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">RAG Queries</div><div class="text-2xl font-semibold text-brand-600">{{ queries|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">AI Provider</div><div class="text-2xl font-semibold text-slate-800">{{ config.get_provider_display|default:"Mocked" }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Model</div><div class="text-2xl font-semibold text-emerald-600">{{ config.model_name|default:"(none)" }}</div></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Run a RAG Query</h3>
+    <form method="post" action="{% url 'rag_ai:query' %}">{% csrf_token %}
+      <textarea name="question" rows="2" placeholder="Ask anything — DB intent + KB citations" required class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></textarea>
+      <button class="mt-2 px-4 py-2 bg-brand-600 text-white rounded-md text-sm">Ask with RAG</button>
+    </form>
+    <p class="text-xs text-slate-500 mt-2">RAG merges the existing AI Principal Assistant intent engine with knowledge-base citations.</p>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Add to Knowledge Base</h3>
+    <form method="post" action="{% url 'rag_ai:kb_add' %}">{% csrf_token %}
+      <div class="space-y-2">
+        <div><input type="text" name="title" placeholder="Title" required class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></div>
+        <div><select name="source_type" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"><option value="policy">Policy</option><option value="handbook">Handbook</option><option value="circular">Circular</option><option value="faq">FAQ</option><option value="academic">Academic Reference</option><option value="compliance">Compliance</option><option value="other">Other</option></select></div>
+        <div><textarea name="content" rows="4" placeholder="Document content (chunk)" required class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></textarea></div>
+        <div><input type="url" name="source_url" placeholder="Source URL (optional)" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></div>
+        <button class="px-4 py-2 bg-brand-600 text-white rounded-md text-sm">Add to KB</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Knowledge Base ({{ kb|length }})</h3>
+    <div class="space-y-1">
+      {% for k in kb %}<div class="border-b border-slate-100 py-1.5 text-sm">
+        <div class="flex justify-between"><span class="font-medium">{{ k.title }}</span><span class="text-xs text-slate-500">{{ k.get_source_type_display }} · {{ k.created_at|date:"d M" }}</span></div>
+        <div class="text-xs text-slate-500">{{ k.content|truncatechars:120 }}</div>
+      </div>{% empty %}<p class="text-sm text-slate-500">No KB documents.</p>{% endfor %}
+    </div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent RAG Queries</h3>
+    <div class="space-y-1">
+      {% for q in queries %}<details class="border-b border-slate-100 py-1.5"><summary class="text-sm font-medium cursor-pointer">{{ q.question|truncatechars:80 }}</summary>
+        <div class="text-xs text-slate-600 mt-1 whitespace-pre-line">{{ q.final_answer|truncatechars:400 }}</div>
+        <div class="text-xs text-slate-500 mt-1">{{ q.created_at|date:"d M H:i" }} · {{ q.kb_citations|length }} citations · {{ q.sources|length }} DB sources</div>
+      </details>{% empty %}<p class="text-sm text-slate-500">No RAG queries yet.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

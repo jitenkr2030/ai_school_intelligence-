@@ -1,0 +1,281 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AI School Intelligence{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50:'#eef6ff',100:'#d9ebff',200:'#bcdcff',300:'#8ec5ff',400:'#59a4ff',500:'#3380ff',600:'#1d63f5',700:'#1a4fdc',800:'#1d41b1',900:'#1e3c8b' },
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    [x-cloak]{display:none}
+    .sidebar-link.active{ background:#1d63f5; color:white; }
+    .sidebar-link.active svg{ color:white; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+{% block body %}
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-slate-900 text-slate-200 flex-shrink-0 hidden md:flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-700 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-brand-500 flex items-center justify-center text-white font-bold text-lg">AI</div>
+        <div>
+          <div class="font-semibold text-white text-sm leading-tight">AI School Intelligence</div>
+          <div class="text-xs text-slate-400">Multi-tenant SaaS</div>
+        </div>
+      </div>
+      {% if school %}
+      <div class="px-5 py-3 border-b border-slate-700">
+        <div class="text-xs text-slate-400">Active School</div>
+        <div class="text-sm text-white font-medium truncate">{{ school.name }}</div>
+        {% if is_super_admin %}<span class="text-[10px] text-amber-400">SaaS Super Admin View</span>{% endif %}
+      </div>
+      {% endif %}
+      <nav class="flex-1 overflow-y-auto py-3 px-2 space-y-1">
+        <a href="/" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6"/></svg>
+          Dashboard
+        </a>
+        {% if 'students' in user_role_access %}
+        <a href="{% url 'students:list' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          Students
+        </a>
+        {% endif %}
+        {% if 'academics' in user_role_access %}
+        <a href="{% url 'academics:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          Academics
+        </a>
+        {% endif %}
+        {% if 'attendance' in user_role_access %}
+        <a href="{% url 'attendance:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          Attendance
+        </a>
+        {% endif %}
+        {% if 'fees' in user_role_access %}
+        <a href="{% url 'fees:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Fees & Finance
+        </a>
+        {% endif %}
+        {% if 'staff' in user_role_access %}
+        <a href="{% url 'staff:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          Staff & HR
+        </a>
+        {% endif %}
+        {% if 'payroll' in user_role_access %}
+        <a href="{% url 'payroll:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          Payroll
+        </a>
+        {% endif %}
+        {% if 'admissions' in user_role_access %}
+        <a href="{% url 'admissions:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          Admissions CRM
+        </a>
+        {% endif %}
+        {% if 'transport' in user_role_access %}
+        <a href="{% url 'transport:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+          Transport
+        </a>
+        {% endif %}
+        {% if 'safety' in user_role_access %}
+        <a href="{% url 'safety:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          Safety & Incidents
+        </a>
+        {% endif %}
+        {% if 'library' in user_role_access %}
+        <a href="{% url 'library:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          Library
+        </a>
+        {% endif %}
+        {% if 'documents' in user_role_access %}
+        <a href="{% url 'documents:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Documents
+        </a>
+        {% endif %}
+        {% if 'notifications' in user_role_access %}
+        <a href="{% url 'notifications:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          Notifications
+        </a>
+        {% endif %}
+        {% if 'reports' in user_role_access %}
+        <a href="{% url 'reports:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Reports & BI
+        </a>
+        {% endif %}
+        {% if 'lms' in user_role_access %}
+        <a href="{% url 'lms:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+          LMS / Digital Learning
+        </a>
+        {% endif %}
+        {% if 'lab' in user_role_access %}
+        <a href="{% url 'lab:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.09 15.32a6 6 0 00-3.86-.517l-2.387.477a2 2 0 00-1.022.547M14 21l-1.171-3.171a4 4 0 00-2.5-2.5L7 14"/></svg>
+          Laboratories
+        </a>
+        {% endif %}
+        {% if 'canteen' in user_role_access %}
+        <a href="{% url 'canteen:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          Canteen
+        </a>
+        {% endif %}
+        {% if 'hostel' in user_role_access %}
+        <a href="{% url 'hostel:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          Hostel
+        </a>
+        {% endif %}
+        {% if 'procurement' in user_role_access %}
+        <a href="{% url 'procurement:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          Procurement
+        </a>
+        {% endif %}
+        {% if 'accounting' in user_role_access %}
+        <a href="{% url 'accounting:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Accounting
+        </a>
+        {% endif %}
+        {% if 'compliance' in user_role_access %}
+        <a href="{% url 'compliance:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          Compliance & Audit
+        </a>
+        {% endif %}
+        {% if 'surveys' in user_role_access %}
+        <a href="{% url 'surveys:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          Surveys & Feedback
+        </a>
+        {% endif %}
+        {% if 'website' in user_role_access %}
+        <a href="{% url 'website:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z M3.6 9h16.8 M3.6 15h16.8 M11.5 3a17 17 0 000 18 M12.5 3a17 17 0 010 18"/></svg>
+          Website Builder
+        </a>
+        {% endif %}
+        {% if 'gps_tracking' in user_role_access %}
+        <a href="{% url 'gps_tracking:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          GPS Tracking
+        </a>
+        {% endif %}
+        {% if 'biometric' in user_role_access %}
+        <a href="{% url 'biometric:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h16a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+          Biometric / RFID
+        </a>
+        {% endif %}
+        {% if 'edge_ai' in user_role_access %}
+        <a href="{% url 'edge_ai:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Edge AI
+        </a>
+        {% endif %}
+        {% if 'predictive_analytics' in user_role_access %}
+        <a href="{% url 'predictive_analytics:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          Predictive Analytics
+        </a>
+        {% endif %}
+        {% if 'async_tasks' in user_role_access %}
+        <a href="{% url 'async_tasks:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Async Tasks
+        </a>
+        {% endif %}
+        {% if 'rag_ai' in user_role_access %}
+        <a href="{% url 'rag_ai:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.09 15.32a6 6 0 00-3.86-.517l-2.387.477a2 2 0 00-1.022.547"/></svg>
+          RAG Knowledge Base
+        </a>
+        {% endif %}
+        {% if 'extras' in user_role_access %}
+        <a href="{% url 'extras:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+          Extras (Sports/House/etc)
+        </a>
+        {% endif %}
+        {% if 'api_platform' in user_role_access %}
+        <a href="{% url 'api_platform:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+          API Platform
+        </a>
+        {% endif %}
+        {% if 'ai_assistant' in user_role_access %}
+        <a href="{% url 'ai_assistant:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          AI Principal Assistant
+        </a>
+        {% endif %}
+        {% if is_super_admin %}
+        <a href="{% url 'saas_admin:home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+          SaaS Admin Portal
+        </a>
+        {% endif %}
+      </nav>
+      <div class="px-3 py-3 border-t border-slate-700 text-xs text-slate-400">
+        v1.0 · Built for Indian Schools
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+        <div>
+          <h1 class="text-lg font-semibold text-slate-800">{% block page_title %}{% endblock %}</h1>
+          <p class="text-xs text-slate-500">{% block page_subtitle %}{% endblock %}</p>
+        </div>
+        <div class="flex items-center gap-3">
+          {% if is_super_admin and school %}
+          <span class="text-xs px-2 py-1 rounded-full bg-amber-100 text-amber-700">Viewing: {{ school.name }}</span>
+          {% endif %}
+          <div class="text-right hidden sm:block">
+            <div class="text-sm font-medium text-slate-800">{{ user_display_name|default:"Guest" }}</div>
+            <div class="text-xs text-slate-500">{{ user_role_display|default:"" }}</div>
+          </div>
+          <div class="w-9 h-9 rounded-full bg-brand-500 text-white flex items-center justify-center font-semibold">
+            {{ user_display_name|slice:":1"|default:"U" }}
+          </div>
+          <a href="{% url 'logout' %}" class="text-sm text-slate-500 hover:text-slate-800">Logout</a>
+        </div>
+      </header>
+
+      <main class="flex-1 overflow-y-auto p-6">
+        {% if messages %}
+          {% for m in messages %}
+            <div class="mb-3 px-4 py-3 rounded-md text-sm border {% if m.tags == 'success' %}bg-green-50 text-green-800 border-green-200{% elif m.tags == 'error' %}bg-red-50 text-red-800 border-red-200{% elif m.tags == 'warning' %}bg-amber-50 text-amber-800 border-amber-200{% else %}bg-blue-50 text-blue-800 border-blue-200{% endif %}">{{ m }}</div>
+          {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+{% endblock %}
+</body>
+</html>

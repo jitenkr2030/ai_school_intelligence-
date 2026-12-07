@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Surveys & Feedback{% endblock %}
+{% block page_title %}Survey, Feedback & Satisfaction Intelligence{% endblock %}
+{% block page_subtitle %}Parent / student / staff surveys, complaints, AI feedback analytics{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Active Surveys</div><div class="text-2xl font-semibold text-slate-800">{{ surveys|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Total Responses</div><div class="text-2xl font-semibold text-brand-600">{{ total_responses }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Open Complaints</div><div class="text-2xl font-semibold text-amber-600">{{ open_complaints }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Feedback Topics</div><div class="text-2xl font-semibold text-slate-800">{{ topics|length }}</div></div>
+</div>
+<div class="bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3 text-sm">Surveys</h3>
+  <div class="space-y-2">
+    {% for s in surveys %}<div class="flex justify-between border-b border-slate-100 py-2">
+      <div><a href="{% url 'surveys:detail' s.pk %}" class="font-medium text-slate-800 hover:underline">{{ s.title }}</a> <span class="text-xs text-slate-500">· {{ s.get_survey_type_display }} · opens {{ s.opens_on }} · {{ s.responses.count }} responses</span></div>
+      <a href="{% url 'surveys:take' s.pk %}" class="text-xs text-brand-600">Take →</a>
+    </div>{% empty %}<p class="text-sm text-slate-500">No surveys.</p>{% endfor %}
+  </div>
+</div>
+<div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Feedback Topics (AI-detected)</h3>
+    {% for t in topics %}<div class="border-b border-slate-100 py-1.5 text-sm">
+      <div class="flex justify-between"><span class="font-medium">{{ t.topic }}</span><span class="text-xs text-slate-500">{{ t.occurrence_count }} mentions</span></div>
+      <div class="text-xs text-slate-500">Sentiment: {{ t.sentiment_score }} · Suggested action: {{ t.suggested_action|truncatechars:80 }}</div>
+    </div>{% empty %}<p class="text-sm text-slate-500">No AI feedback analysis yet.</p>{% endfor %}
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Open Complaints</h3>
+    <p class="text-xs text-slate-500 mb-2">{{ open_complaints }} complaint(s) need resolution.</p>
+    <a href="{% url 'surveys:complaints' %}" class="text-xs text-brand-600">View all complaints →</a>
+  </div>
+</div>
+{% endblock %}

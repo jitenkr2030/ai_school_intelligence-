@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Accounting{% endblock %}
+{% block page_title %}Accounting & Expense Management{% endblock %}
+{% block page_subtitle %}Chart of accounts, journals, vouchers, GST, exports{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Ledger Accounts</div><div class="text-2xl font-semibold text-slate-800">{{ accounts|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Journal Entries</div><div class="text-2xl font-semibold text-brand-600">{{ journal_count|intcomma }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Receipts (YTD)</div><div class="text-2xl font-semibold text-emerald-600">₹{{ receipts_total|intcomma }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Payments (YTD)</div><div class="text-2xl font-semibold text-amber-600">₹{{ payments_total|intcomma }}</div></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Quick Links</h3>
+    <div class="grid grid-cols-2 gap-2 text-sm">
+      <a href="{% url 'accounting:journal' %}" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-md">Journal Entries</a>
+      <a href="{% url 'accounting:payment_vouchers' %}" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-md">Payment Vouchers</a>
+      <a href="{% url 'accounting:receipt_vouchers' %}" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-md">Receipt Vouchers</a>
+      <a href="{% url 'accounting:bank' %}" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-md">Bank Transactions</a>
+      <a href="{% url 'accounting:gst' %}" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-md">GST Filings</a>
+    </div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Export to Accounting Software</h3>
+    <form method="post" action="{% url 'accounting:export' 'tally' %}" class="flex gap-2 items-end mb-2">{% csrf_token %}
+      <div><label class="block text-xs text-slate-500 mb-1">From</label><input type="date" name="from_date" required class="px-3 py-2 border border-slate-300 rounded-md text-sm"></div>
+      <div><label class="block text-xs text-slate-500 mb-1">To</label><input type="date" name="to_date" required class="px-3 py-2 border border-slate-300 rounded-md text-sm"></div>
+      <button class="px-3 py-2 bg-emerald-600 text-white rounded-md text-sm">Tally CSV</button>
+    </form>
+    <div class="flex gap-2 text-xs">
+      <form method="post" action="{% url 'accounting:export' 'zoho' %}" class="inline">{% csrf_token %}<input type="hidden" name="from_date" value="2026-01-01"><input type="hidden" name="to_date" value="2026-12-31"><button class="px-3 py-1 bg-slate-100 rounded text-xs">Zoho Books</button></form>
+      <form method="post" action="{% url 'accounting:export' 'quickbooks' %}" class="inline">{% csrf_token %}<input type="hidden" name="from_date" value="2026-01-01"><input type="hidden" name="to_date" value="2026-12-31"><button class="px-3 py-1 bg-slate-100 rounded text-xs">QuickBooks</button></form>
+      <form method="post" action="{% url 'accounting:export' 'csv' %}" class="inline">{% csrf_token %}<input type="hidden" name="from_date" value="2026-01-01"><input type="hidden" name="to_date" value="2026-12-31"><button class="px-3 py-1 bg-slate-100 rounded text-xs">Generic CSV</button></form>
+    </div>
+    <p class="text-xs text-slate-500 mt-2">Last exports:</p>
+    <div class="text-xs text-slate-600 space-y-0.5 mt-1">
+      {% for e in exports %}<div>{{ e.created_at|date:"d M H:i" }} · {{ e.get_target_display }} · {{ e.voucher_count }} vouchers</div>{% endfor %}
+    </div>
+  </div>
+</div>
+<div class="mt-6 bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3 text-sm">Chart of Accounts</h3>
+  <div class="space-y-1">
+    {% for a in accounts %}<div class="flex justify-between text-sm border-b border-slate-100 py-1.5">
+      <div><span class="font-mono text-xs">{{ a.code }}</span> <span class="font-medium">{{ a.name }}</span></div>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100">{{ a.get_account_type_display }}</span>
+    </div>{% empty %}<p class="text-sm text-slate-500">No accounts configured.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

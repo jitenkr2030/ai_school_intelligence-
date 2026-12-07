@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ po.po_number }}{% endblock %}
+{% block page_title %}{{ po.po_number }}{% endblock %}
+{% block page_subtitle %}{{ po.vendor.name }} · {{ po.order_date }} · {{ po.get_status_display }}{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">PO Summary</h3>
+    <div class="space-y-2 text-sm">
+      <div class="flex justify-between"><span class="text-slate-500">Vendor</span><span>{{ po.vendor.name }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Order Date</span><span>{{ po.order_date }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Expected Delivery</span><span>{{ po.expected_delivery|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Subtotal</span><span>₹{{ po.total_amount|floatformat:0 }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">GST</span><span>₹{{ po.gst_amount|floatformat:0 }}</span></div>
+      <div class="flex justify-between font-semibold border-t pt-2"><span>Grand Total</span><span>₹{{ po.grand_total|floatformat:0 }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Status</span><span>{{ po.get_status_display }}</span></div>
+    </div>
+  </div>
+  <div class="lg:col-span-2 space-y-4">
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Items ({{ items|length }})</h3>
+      <table class="w-full text-sm">
+        <thead class="text-xs text-slate-500 border-b"><tr><th class="text-left py-2">Description</th><th class="text-right py-2">Qty</th><th class="text-right py-2">Rate</th><th class="text-right py-2">Amount</th><th class="text-right py-2">Received</th></tr></thead>
+        <tbody>
+          {% for i in items %}<tr class="border-b border-slate-100"><td class="py-2">{{ i.description }}</td><td class="py-2 text-right">{{ i.quantity }} {{ i.unit }}</td><td class="py-2 text-right">₹{{ i.rate|floatformat:0 }}</td><td class="py-2 text-right">₹{{ i.amount|floatformat:0 }}</td><td class="py-2 text-right">{{ i.received_qty }} {{ i.unit }}</td></tr>
+          {% empty %}<tr><td colspan="5" class="py-3 text-center text-slate-500">No items.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Goods Receipt Notes ({{ grns|length }})</h3>
+      {% for g in grns %}<div class="border-b border-slate-100 py-1.5 text-sm">
+        <div class="flex justify-between"><span class="font-mono text-xs">{{ g.grn_number }}</span><span class="text-xs text-slate-500">{{ g.received_date }}</span></div>
+        <div class="text-xs text-slate-500">Invoice: {{ g.invoice_number }} · ₹{{ g.invoice_amount|floatformat:0 }}</div>
+      </div>{% empty %}<p class="text-sm text-slate-500">No GRNs.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

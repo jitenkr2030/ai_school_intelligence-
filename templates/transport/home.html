@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Transport{% endblock %}
+{% block page_title %}Transport Intelligence{% endblock %}
+{% block page_subtitle %}Fleet, routes, drivers, GPS{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Active Buses</div><div class="text-2xl font-semibold text-slate-800">{{ buses|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Routes</div><div class="text-2xl font-semibold text-brand-600">{{ routes|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Drivers</div><div class="text-2xl font-semibold text-slate-800">{{ drivers|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Today's Trips</div><div class="text-2xl font-semibold text-emerald-600">{{ today_trips|length }}</div></div>
+</div>
+
+<div class="flex justify-end mb-3"><a href="{% url 'transport:trip_create' %}" class="px-4 py-2 bg-emerald-600 text-white rounded-md text-sm hover:bg-emerald-700">+ Schedule Trip</a></div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <div class="flex justify-between items-center mb-3"><h3 class="font-semibold text-slate-800 text-sm">Buses</h3><a href="{% url 'transport:bus_list' %}" class="text-xs text-brand-600">All buses →</a></div>
+    <div class="space-y-2">
+      {% for b in buses|slice:":10" %}
+      <div class="flex justify-between text-sm border-b border-slate-100 py-1.5">
+        <div><span class="font-mono text-xs">{{ b.registration_number }}</span> <span class="text-slate-500 text-xs">· {{ b.model }}</span></div>
+        <span class="text-slate-500 text-xs">Cap. {{ b.capacity }}</span>
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No buses registered.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <div class="flex justify-between items-center mb-3"><h3 class="font-semibold text-slate-800 text-sm">Active Routes</h3><a href="{% url 'transport:route_list' %}" class="text-xs text-brand-600">All routes →</a></div>
+    <div class="space-y-2">
+      {% for r in routes|slice:":10" %}
+      <div class="flex justify-between text-sm border-b border-slate-100 py-1.5">
+        <div><span class="font-medium">{{ r.name }}</span> <span class="text-slate-500 text-xs">· {{ r.distance_km }} km</span></div>
+        <span class="text-slate-500 text-xs">{{ r.allocations.count }} students</span>
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No routes created.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="mt-6 bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3 text-sm">Today's Trips ({{ today }})</h3>
+  <div class="space-y-2">
+    {% for t in today_trips %}
+    <div class="flex justify-between text-sm border-b border-slate-100 py-2">
+      <div><span class="font-medium">{{ t.route.name }}</span> <span class="text-slate-500 text-xs">· {{ t.get_direction_display }}</span></div>
+      <span class="px-2 py-0.5 rounded-full text-xs {% if t.status == 'completed' %}bg-emerald-100 text-emerald-700{% elif t.status == 'running' %}bg-blue-100 text-blue-700{% elif t.status == 'delayed' %}bg-amber-100 text-amber-700{% else %}bg-slate-100 text-slate-700{% endif %}">{{ t.get_status_display }}</span>
+    </div>
+    {% empty %}
+    <p class="text-sm text-slate-500">No trips scheduled today.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

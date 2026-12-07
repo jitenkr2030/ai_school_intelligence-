@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}API Docs{% endblock %}
+{% block page_title %}API Documentation{% endblock %}
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 p-6 max-w-4xl">
+  <h3 class="text-lg font-semibold text-slate-800 mb-3">AI School Intelligence — REST API</h3>
+  <p class="text-sm text-slate-600 mb-4">Base URL: <code class="bg-slate-100 px-2 py-0.5 rounded">/api-mobile/</code> · Authentication: session (login via <code>/api-mobile/login/</code>) or OAuth2 (configured via API Platform)</p>
+  <h4 class="font-semibold mt-4 mb-2 text-sm">Mobile API endpoints (for parent / student / teacher apps)</h4>
+  <table class="w-full text-sm border-t">
+    <tr class="border-b"><td class="py-2 font-mono text-xs">POST /api-mobile/login/</td><td class="text-slate-500">Mobile app login</td></tr>
+    <tr class="border-b"><td class="py-2 font-mono text-xs">GET /api-mobile/me/</td><td class="text-slate-500">Get current user profile</td></tr>
+    <tr class="border-b"><td class="py-2 font-mono text-xs">GET /api-mobile/parent/children/</td><td class="text-slate-500">Parent → list of children</td></tr>
+    <tr class="border-b"><td class="py-2 font-mono text-xs">GET /api-mobile/student/self/</td><td class="text-slate-500">Student → own profile</td></tr>
+    <tr class="border-b"><td class="py-2 font-mono text-xs">GET /api-mobile/student/{id}/attendance/</td><td class="text-slate-500">Student attendance (last 60 days)</td></tr>
+    <tr class="border-b"><td class="py-2 font-mono text-xs">GET /api-mobile/student/{id}/marks/</td><td class="text-slate-500">Student marks (last 50)</td></tr>
+    <tr class="border-b"><td class="py-2 font-mono text-xs">GET /api-mobile/student/{id}/fees/</td><td class="text-slate-500">Student fee invoices</td></tr>
+    <tr class="border-b"><td class="py-2 font-mono text-xs">GET /api-mobile/student/{id}/homework/</td><td class="text-slate-500">Student homework (class)</td></tr>
+    <tr class="border-b"><td class="py-2 font-mono text-xs">GET /api-mobile/student/{id}/transport/</td><td class="text-slate-500">Student transport allocation</td></tr>
+    <tr class="border-b"><td class="py-2 font-mono text-xs">GET /api-mobile/teacher/classes/</td><td class="text-slate-500">Teacher → teaching assignments + homerooms</td></tr>
+    <tr class="border-b"><td class="py-2 font-mono text-xs">GET /api-mobile/teacher/today/</td><td class="text-slate-500">Teacher → today's classes from timetable</td></tr>
+    <tr class="border-b"><td class="py-2 font-mono text-xs">GET /api-mobile/incidents/open/</td><td class="text-slate-500">Open safety incidents</td></tr>
+  </table>
+  <p class="text-xs text-slate-500 mt-4">Full OpenAPI spec available at /api-mobile/schema/ when DRF Spectacular is installed.</p>
+</div>
+{% endblock %}

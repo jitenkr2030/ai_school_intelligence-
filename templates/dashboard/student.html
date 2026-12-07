@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Student Dashboard{% endblock %}
+{% block page_title %}{{ dashboard_role }}{% endblock %}
+{% block page_subtitle %}Your academic progress, attendance and homework{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+  <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+    <div class="text-xs uppercase text-slate-500">Attendance (Month)</div>
+    <div class="text-2xl font-semibold mt-1 {% if att_pct >= 75 %}text-emerald-600{% else %}text-red-600{% endif %}">{{ att_pct|floatformat:1 }}%</div>
+    <div class="text-xs text-slate-500">{{ att_present }}/{{ att_total }} days present</div>
+  </div>
+  <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+    <div class="text-xs uppercase text-slate-500">Outstanding Fees</div>
+    <div class="text-2xl font-semibold mt-1 {% if outstanding > 0 %}text-amber-600{% else %}text-emerald-600{% endif %}">₹{{ outstanding|intcomma }}</div>
+    <div class="text-xs text-slate-500">payable at school office</div>
+  </div>
+  <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+    <div class="text-xs uppercase text-slate-500">Pending Homework</div>
+    <div class="text-2xl font-semibold mt-1 text-slate-700">{{ homework|length }}</div>
+    <div class="text-xs text-slate-500">due in upcoming days</div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3">Recent Marks</h3>
+    <div class="space-y-2">
+      {% for m in recent_marks %}
+      <div class="flex items-center justify-between border-b border-slate-100 py-2">
+        <div>
+          <div class="font-medium text-slate-800">{{ m.subject.name }}</div>
+          <div class="text-xs text-slate-500">{{ m.exam.name }} · {{ m.entered_at|date:"d M" }}</div>
+        </div>
+        <div class="text-right">
+          <div class="font-semibold text-slate-800">{{ m.marks_obtained }}</div>
+          <div class="text-xs text-slate-500">{{ m.grade|default:"" }}</div>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No marks published yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3">Upcoming Homework</h3>
+    <div class="space-y-2">
+      {% for h in homework %}
+      <div class="border-b border-slate-100 py-2">
+        <div class="font-medium text-slate-800">{{ h.title }}</div>
+        <div class="text-xs text-slate-500">{{ h.subject.name|default:"" }} · Due {{ h.due_date }}</div>
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No homework due.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

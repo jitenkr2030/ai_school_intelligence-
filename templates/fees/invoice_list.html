@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Invoices{% endblock %}
+{% block page_title %}Fee Invoices{% endblock %}
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 p-4 mb-4">
+  <form method="get" class="flex gap-3 items-end">
+    <div><label class="block text-xs text-slate-500 mb-1">Status</label>
+      <select name="status" class="px-3 py-2 border border-slate-300 rounded-md text-sm">
+        <option value="">All</option>{% for v, l in status_choices %}<option value="{{ v }}" {% if v == status_filter %}selected{% endif %}>{{ l }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="px-4 py-2 bg-brand-600 text-white rounded-md text-sm">Filter</button>
+    <a href="{% url 'fees:invoice_create' %}" class="px-4 py-2 bg-emerald-600 text-white rounded-md text-sm ml-auto">+ New Invoice</a>
+  </form>
+</div>
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b"><tr><th class="text-left px-4 py-3">Invoice #</th><th class="text-left px-4 py-3">Student</th><th class="text-left px-4 py-3">Class</th><th class="text-left px-4 py-3">Issued</th><th class="text-right px-4 py-3">Total</th><th class="text-right px-4 py-3">Balance</th><th class="text-left px-4 py-3">Status</th></tr></thead>
+      <tbody>
+        {% for inv in invoices %}
+        <tr class="border-b border-slate-100 hover:bg-slate-50">
+          <td class="px-4 py-3 font-mono text-xs"><a href="{% url 'fees:invoice_detail' inv.pk %}" class="text-brand-600 hover:underline">{{ inv.invoice_number }}</a></td>
+          <td class="px-4 py-3 font-medium">{{ inv.student.full_name }}</td>
+          <td class="px-4 py-3">{{ inv.student.class_obj.name|default:"-" }}</td>
+          <td class="px-4 py-3 text-slate-500">{{ inv.issue_date }}</td>
+          <td class="px-4 py-3 text-right">₹{{ inv.total_amount|intcomma }}</td>
+          <td class="px-4 py-3 text-right font-semibold {% if inv.balance > 0 %}text-amber-600{% else %}text-emerald-600{% endif %}">₹{{ inv.balance|intcomma }}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs {% if inv.status == 'paid' %}bg-emerald-100 text-emerald-700{% elif inv.status == 'overdue' %}bg-red-100 text-red-700{% elif inv.status == 'partial' %}bg-amber-100 text-amber-700{% else %}bg-slate-100 text-slate-700{% endif %}">{{ inv.get_status_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">No invoices.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

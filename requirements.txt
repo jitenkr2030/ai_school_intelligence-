@@ -1,0 +1,12 @@
+Django>=6.1,<7.0
+djangorestframework>=3.18.0
+django-filter>=26.0
+python-dateutil>=2.9
+Pillow>=11.0
+# Production (optional — only needed for production deploy)
+whitenoise>=6.6
+gunicorn>=23.0
+dj-database-url>=3.0
+# PostgreSQL driver (v3 — modern, works on Python 3.12, 3.13, 3.14)
+# Only needed if you set DATABASE_URL to a postgres URL
+psycopg[binary]>=3.2

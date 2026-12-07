@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Library{% endblock %}
+{% block page_title %}Library Management Intelligence{% endblock %}
+{% block page_subtitle %}Books, issues, fines and usage analytics{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Total Titles</div><div class="text-2xl font-semibold text-slate-800">{{ total_books }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Total Copies</div><div class="text-2xl font-semibold text-brand-600">{{ total_copies }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Available</div><div class="text-2xl font-semibold text-emerald-600">{{ available_copies }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Issued</div><div class="text-2xl font-semibold text-amber-600">{{ issued_count }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Overdue</div><div class="text-2xl font-semibold text-red-600">{{ overdue_count }}</div></div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <div class="flex justify-between mb-3"><h3 class="font-semibold text-slate-800 text-sm">Most-Issued Books</h3><a href="{% url 'library:book_list' %}" class="text-xs text-brand-600">All books →</a></div>
+    <div class="space-y-1">
+      {% for b in popular %}
+      <div class="flex justify-between text-sm border-b border-slate-100 py-1.5">
+        <div><span class="font-medium">{{ b.title }}</span> <span class="text-slate-500 text-xs">· {{ b.author|default:"" }}</span></div>
+        <span class="text-xs text-slate-500">{{ b.issue_count }} issues</span>
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No issues yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Pending Returns</h3>
+    <div class="space-y-1">
+      {% for i in pending_returns %}
+      <div class="flex justify-between text-sm border-b border-slate-100 py-1.5">
+        <div><span class="font-medium">{{ i.book.title }}</span> <span class="text-slate-500 text-xs">· {{ i.issued_to_student.full_name|default:"" }}</span></div>
+        <span class="text-xs {% if i.due_date < today %}text-red-600 font-semibold{% else %}text-slate-500{% endif %}">Due: {{ i.due_date }}</span>
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No pending returns.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

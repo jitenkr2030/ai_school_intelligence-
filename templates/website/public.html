@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html><head><title>{{ page.seo_title|default:page.title }} · {{ school.name }}</title>
+<meta name="description" content="{{ page.seo_description }}"><meta name="keywords" content="{{ page.seo_keywords }}">
+<script src="https://cdn.tailwindcss.com"></script>
+</head><body class="bg-white text-slate-800 max-w-4xl mx-auto p-8">
+<header class="mb-6 pb-4 border-b border-slate-200"><h1 class="text-2xl font-bold">{{ school.name }}</h1><p class="text-sm text-slate-500">{{ school.city }}, {{ school.state }}</p></header>
+<article><h2 class="text-xl font-semibold mb-3">{{ page.title }}</h2><div class="prose max-w-none">{{ page.body_html|safe }}</div></article>
+<footer class="mt-8 pt-4 border-t border-slate-200 text-xs text-slate-500">© {{ school.name }} · Published: {{ page.published_at|date:"d M Y" }}</footer>
+</body></html>

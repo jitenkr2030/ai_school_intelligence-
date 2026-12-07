@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}LMS{% endblock %}
+{% block page_title %}Digital Learning (LMS){% endblock %}
+{% block page_subtitle %}Courses, lessons, quizzes, assignments, AI learning assistant{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Total Courses</div><div class="text-2xl font-semibold text-slate-800">{{ total_courses }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Enrollments</div><div class="text-2xl font-semibold text-brand-600">{{ total_enrollments }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Quizzes</div><div class="text-2xl font-semibold text-slate-800">{{ total_quizzes }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Assignments</div><div class="text-2xl font-semibold text-slate-800">{{ total_assignments }}</div></div>
+</div>
+
+<div class="flex justify-end mb-3"><a href="{% url 'lms:course_create' %}" class="px-4 py-2 bg-emerald-600 text-white rounded-md text-sm hover:bg-emerald-700">+ New Course</a></div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+  {% for c in courses %}
+  <a href="{% url 'lms:course_detail' c.pk %}" class="bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md transition">
+    <div class="flex justify-between items-start mb-2">
+      <div class="font-semibold text-slate-800">{{ c.title }}</div>
+      {% if c.is_published %}<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Published</span>{% else %}<span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Draft</span>{% endif %}
+    </div>
+    <div class="text-xs text-slate-500">{{ c.subject.name|default:"" }} · {{ c.class_obj.name|default:"Open" }}</div>
+    <div class="text-xs text-slate-500 mt-1">Instructor: {{ c.instructor.get_full_name|default:"Unassigned" }}</div>
+    <div class="text-xs text-slate-500 mt-2">{{ c.enrollments.count }} enrolled · {{ c.modules.count }} modules</div>
+  </a>
+  {% empty %}
+  <div class="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-500">No courses yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

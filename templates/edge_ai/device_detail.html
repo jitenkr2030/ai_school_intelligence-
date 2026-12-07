@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ device.name }}{% endblock %}
+{% block page_title %}{{ device.name }}{% endblock %}
+{% block page_subtitle %}{{ device.location|default:"" }} · {{ device.cpu|default:"" }} · {{ device.memory_gb }}GB{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Device Info</h3>
+    <div class="space-y-2 text-sm">
+      <div class="flex justify-between"><span class="text-slate-500">Hostname</span><span class="font-mono text-xs">{{ device.hostname|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">IP</span><span>{{ device.ip_address|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">MAC</span><span class="font-mono text-xs">{{ device.mac_address|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">CPU</span><span>{{ device.cpu|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Memory</span><span>{{ device.memory_gb }} GB</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">GPU</span><span>{{ device.gpu|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Firmware</span><span>{{ device.firmware_version|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Last Heartbeat</span><span>{{ device.last_heartbeat|default:"Never" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Status</span><span>{% if device.is_online %}<span class="text-emerald-600">Online</span>{% else %}<span class="text-slate-400">Offline</span>{% endif %}</span></div>
+    </div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Model Deployments ({{ deployments|length }})</h3>
+    {% for d in deployments %}<div class="border-b border-slate-100 py-1.5 text-sm">
+      <div class="flex justify-between"><span class="font-medium">{{ d.model.name }} v{{ d.model.version }}</span><span class="text-xs text-slate-500">{{ d.deployed_at|date:"d M" }}</span></div>
+      <div class="text-xs text-slate-500">{{ d.model.get_task_display }} · {% if d.is_active %}active{% else %}inactive{% endif %}</div>
+    </div>{% empty %}<p class="text-sm text-slate-500">No deployments.</p>{% endfor %}
+  </div>
+</div>
+<div class="mt-6 bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3 text-sm">Offline Event Buffer ({{ buffer|length }})</h3>
+  <p class="text-xs text-slate-500 mb-2">Events buffered locally while offline — synced when network returns.</p>
+  <div class="space-y-1">
+    {% for b in buffer %}<div class="border-b border-slate-100 py-1 text-xs">
+      <span class="font-mono">{{ b.buffered_at|date:"d M H:i" }}</span> · {% if b.is_synced %}<span class="text-emerald-600">synced {{ b.synced_at|date:"H:i" }}</span>{% else %}<span class="text-amber-600">pending sync</span>{% endif %}
+    </div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

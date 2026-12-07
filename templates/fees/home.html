@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Fees & Finance{% endblock %}
+{% block page_title %}Fees & Financial Intelligence{% endblock %}
+{% block page_subtitle %}Collections, outstanding, expenses{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Collected (Month)</div><div class="text-2xl font-semibold text-emerald-600">₹{{ collected_month|intcomma }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Outstanding</div><div class="text-2xl font-semibold text-amber-600">₹{{ outstanding|intcomma }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Overdue Invoices</div><div class="text-2xl font-semibold text-red-600">{{ overdue_count }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Expenses (Month)</div><div class="text-2xl font-semibold text-slate-700">₹{{ expenses_month|intcomma }}</div></div>
+</div>
+
+<div class="flex justify-between items-center mb-3">
+  <h3 class="font-semibold text-slate-800">Recent Invoices</h3>
+  <div class="flex gap-2">
+    <a href="{% url 'fees:invoice_create' %}" class="px-4 py-2 bg-emerald-600 text-white rounded-md text-sm hover:bg-emerald-700">+ New Invoice</a>
+    <a href="{% url 'fees:invoice_list' %}" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-md text-sm">All Invoices</a>
+  </div>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden mb-6">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b"><tr><th class="text-left px-4 py-3">Invoice #</th><th class="text-left px-4 py-3">Student</th><th class="text-left px-4 py-3">Issued</th><th class="text-left px-4 py-3">Due</th><th class="text-right px-4 py-3">Total</th><th class="text-right px-4 py-3">Balance</th><th class="text-left px-4 py-3">Status</th><th class="text-left px-4 py-3"></th></tr></thead>
+      <tbody>
+        {% for inv in invoices %}
+        <tr class="border-b border-slate-100 hover:bg-slate-50">
+          <td class="px-4 py-3 font-mono text-xs">{{ inv.invoice_number }}</td>
+          <td class="px-4 py-3 font-medium">{{ inv.student.full_name }}</td>
+          <td class="px-4 py-3 text-slate-500">{{ inv.issue_date }}</td>
+          <td class="px-4 py-3 text-slate-500">{{ inv.due_date }}</td>
+          <td class="px-4 py-3 text-right">₹{{ inv.total_amount|intcomma }}</td>
+          <td class="px-4 py-3 text-right font-semibold {% if inv.balance > 0 %}text-amber-600{% else %}text-emerald-600{% endif %}">₹{{ inv.balance|intcomma }}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs {% if inv.status == 'paid' %}bg-emerald-100 text-emerald-700{% elif inv.status == 'overdue' %}bg-red-100 text-red-700{% elif inv.status == 'partial' %}bg-amber-100 text-amber-700{% else %}bg-slate-100 text-slate-700{% endif %}">{{ inv.get_status_display }}</span></td>
+          <td class="px-4 py-3"><a href="{% url 'fees:invoice_detail' inv.pk %}" class="text-brand-600 hover:underline text-xs">Open →</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">No invoices yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent Payments</h3>
+  <div class="space-y-1">
+    {% for p in recent_payments %}
+    <div class="flex justify-between text-sm border-b border-slate-100 py-1.5">
+      <div><span class="font-medium">{{ p.invoice.student.full_name }}</span> <span class="text-slate-500 text-xs">· {{ p.payment_date }} · {{ p.get_payment_mode_display }}</span></div>
+      <span class="font-semibold text-emerald-600">₹{{ p.amount|intcomma }}</span>
+    </div>
+    {% empty %}
+    <p class="text-sm text-slate-500">No payments yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

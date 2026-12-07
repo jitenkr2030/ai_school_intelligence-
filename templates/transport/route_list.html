@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Routes{% endblock %}
+{% block page_title %}Transport Routes{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+  {% for r in routes %}
+  <a href="{% url 'transport:route_detail' r.pk %}" class="bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md transition">
+    <div class="flex justify-between items-start mb-2">
+      <div class="font-semibold text-slate-800">{{ r.name }}</div>
+      {% if r.is_active %}<span class="px-2 py-0.5 rounded-full text-xs bg-emerald-100 text-emerald-700">Active</span>{% else %}<span class="px-2 py-0.5 rounded-full text-xs bg-slate-100">Inactive</span>{% endif %}
+    </div>
+    <div class="text-xs text-slate-500 space-y-1">
+      <div>Bus: {{ r.bus.registration_number|default:"Unassigned" }}</div>
+      <div>Driver: {{ r.driver.name|default:"Unassigned" }}</div>
+      <div>Distance: {{ r.distance_km }} km · {{ r.estimated_duration_min }} min</div>
+      <div>{{ r.stops.count }} stops · {{ r.allocations.count }} students</div>
+    </div>
+  </a>
+  {% empty %}
+  <div class="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-500">No routes created.</div>
+  {% endfor %}
+</div>
+{% endblock %}

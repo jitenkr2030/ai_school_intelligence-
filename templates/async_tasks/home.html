@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Async Tasks{% endblock %}
+{% block page_title %}Async Task Engine (Celery-style){% endblock %}
+{% block page_subtitle %}Registered tasks, recent runs, scheduled jobs{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Registered Tasks</div><div class="text-2xl font-semibold text-slate-800">{{ tasks|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Recent Runs</div><div class="text-2xl font-semibold text-brand-600">{{ recent_runs|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Scheduled Jobs</div><div class="text-2xl font-semibold text-slate-800">{{ schedules|length }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Failed</div><div class="text-2xl font-semibold text-red-600">{{ recent_runs|default:""|safe|slice:":0" }}{{ recent_runs|length }}</div></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Registered Tasks</h3>
+    {% for t in tasks %}<div class="border-b border-slate-100 py-1.5 text-sm">
+      <div class="flex justify-between"><span class="font-mono text-xs">{{ t.name }}</span><span class="text-xs px-2 py-0.5 rounded-full {% if t.is_enabled %}bg-emerald-100 text-emerald-700{% else %}bg-slate-100 text-slate-500{% endif %}">{% if t.is_enabled %}enabled{% else %}disabled{% endif %}</span></div>
+      <div class="text-xs text-slate-500">{{ t.description }} · Default: {{ t.default_schedule|default:"on-demand" }}</div>
+    </div>{% empty %}<p class="text-sm text-slate-500">No registered tasks.</p>{% endfor %}
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Scheduled Jobs</h3>
+    {% for s in schedules %}<div class="border-b border-slate-100 py-1.5 text-sm">
+      <div class="flex justify-between"><span class="font-medium">{{ s.name }}</span><span class="text-xs text-slate-500">{{ s.get_schedule_type_display }}</span></div>
+      <div class="text-xs text-slate-500">{{ s.task.name }} · Next run: {{ s.next_run_at|default:"not scheduled" }}</div>
+    </div>{% empty %}<p class="text-sm text-slate-500">No scheduled jobs.</p>{% endfor %}
+  </div>
+</div>
+<div class="mt-6 bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent Task Runs</h3>
+  <div class="space-y-1">
+    {% for r in recent_runs %}<div class="border-b border-slate-100 py-1.5 text-sm">
+      <div class="flex justify-between"><span class="font-medium">{{ r.task.name|default:"Unknown" }}</span><span class="text-xs px-2 py-0.5 rounded-full {% if r.status == 'succeeded' %}bg-emerald-100 text-emerald-700{% elif r.status == 'failed' %}bg-red-100 text-red-700{% else %}bg-amber-100 text-amber-700{% endif %}">{{ r.status }}</span></div>
+      <div class="text-xs text-slate-500">Started: {{ r.started_at|default:"-" }} · Duration: {{ r.duration_sec|floatformat:1 }}s</div>
+      {% if r.error_message %}<div class="text-xs text-red-600">{{ r.error_message|truncatechars:120 }}</div>{% endif %}
+    </div>{% empty %}<p class="text-sm text-slate-500">No task runs.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

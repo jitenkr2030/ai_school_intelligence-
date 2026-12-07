@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block page_title %}Attendance Intelligence{% endblock %}
+{% block page_subtitle %}As of {{ today }}{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Present</div><div class="text-2xl font-semibold text-emerald-600">{{ present }}</div><div class="text-xs text-slate-500">of {{ total }}</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Absent</div><div class="text-2xl font-semibold text-red-600">{{ absent }}</div><div class="text-xs text-slate-500">today</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Late</div><div class="text-2xl font-semibold text-amber-600">{{ late }}</div><div class="text-xs text-slate-500">today</div></div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">On Leave</div><div class="text-2xl font-semibold text-slate-700">{{ on_leave }}</div><div class="text-xs text-slate-500">today</div></div>
+</div>
+
+<div class="flex justify-between items-center mb-3">
+  <h3 class="font-semibold text-slate-800">Class-wise Attendance (AI)</h3>
+  <a href="{% url 'attendance:mark' %}" class="px-4 py-2 bg-brand-600 text-white rounded-md text-sm hover:bg-brand-700">Mark Attendance</a>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 p-5 mb-6">
+  <p class="text-xs text-slate-500 mb-3">Classes below 75% attendance are flagged by the AI engine for human review.</p>
+  <div class="space-y-2">
+    {% for c in class_attendance %}
+    <div class="flex items-center gap-3">
+      <div class="w-28 text-sm text-slate-700 font-medium">{{ c.class.name }}</div>
+      <div class="flex-1 bg-slate-100 rounded-full h-3 overflow-hidden">
+        <div class="h-3 rounded-full {% if c.pct >= 75 %}bg-emerald-500{% elif c.pct >= 50 %}bg-amber-500{% else %}bg-red-500{% endif %}" style="width: {{ c.pct|floatformat:0 }}%"></div>
+      </div>
+      <div class="w-32 text-right text-sm text-slate-700 font-medium">{{ c.present }}/{{ c.total }} · {{ c.pct|floatformat:0 }}%</div>
+    </div>
+    {% empty %}
+    <p class="text-sm text-slate-500">No attendance data for today.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Students at Attendance Risk</h3>
+    <p class="text-xs text-slate-500 mb-3">Below 75% this month (AI flag based on historical trends).</p>
+    <div class="space-y-1">
+      {% for s in risk_students %}
+      <div class="flex justify-between text-sm border-b border-slate-100 py-1.5">
+        <span>{{ s.student.full_name }} · {{ s.student.class_obj.name|default:"" }}</span>
+        <span class="font-semibold text-red-600">{{ s.attendance_pct|floatformat:1 }}%</span>
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No students at risk.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Pending Leave Applications</h3>
+    <p class="text-sm text-slate-700">{{ pending_leaves }} pending</p>
+    <a href="{% url 'attendance:leaves' %}" class="mt-2 inline-block text-xs text-brand-600 hover:underline">Review leave applications →</a>
+  </div>
+</div>
+{% endblock %}

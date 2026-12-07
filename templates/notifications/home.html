@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Notifications & Workflow{% endblock %}
+{% block page_title %}Notification & Approval Engine{% endblock %}
+{% block page_subtitle %}Automation rules and pending approvals{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Pending Approvals ({{ pending_approvals|length }})</h3>
+    <div class="space-y-2">
+      {% for a in pending_approvals %}
+      <div class="border-l-2 border-amber-400 bg-amber-50 px-3 py-2 rounded-r">
+        <div class="flex justify-between"><span class="font-medium text-sm">{{ a.get_workflow_type_display }}</span><span class="text-xs text-slate-500">{{ a.created_at|date:"d M" }}</span></div>
+        <div class="text-sm text-slate-700">{{ a.description }}</div>
+        <div class="text-xs text-slate-500">Requested by {{ a.requested_by.get_full_name|default:"" }}</div>
+        {% if a.escalation_due %}<div class="text-xs text-amber-700">Escalates: {{ a.escalation_due|date:"d M, H:i" }}</div>{% endif %}
+        <form method="post" action="{% url 'notifications:approve' a.pk %}" class="mt-2 flex gap-1">{% csrf_token %}
+          <input type="hidden" name="decision" value="approved">
+          <button class="px-2 py-1 bg-emerald-100 text-emerald-700 rounded text-xs">Approve</button>
+        </form>
+        <form method="post" action="{% url 'notifications:approve' a.pk %}" class="flex gap-1">{% csrf_token %}
+          <input type="hidden" name="decision" value="rejected">
+          <input type="text" name="notes" placeholder="Reason" class="text-xs px-2 py-1 border border-slate-300 rounded flex-1">
+          <button class="px-2 py-1 bg-red-100 text-red-700 rounded text-xs">Reject</button>
+        </form>
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No pending approvals.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">Automation Rules</h3>
+    <div class="space-y-1">
+      {% for r in rules %}
+      <div class="border-b border-slate-100 py-2">
+        <div class="flex justify-between"><span class="font-medium text-sm">{{ r.name }}</span>{% if r.is_active %}<span class="text-xs px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full">Active</span>{% endif %}</div>
+        <div class="text-xs text-slate-500">Trigger: {{ r.get_trigger_display }} → Target: {{ r.target }}</div>
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No rules configured. Create one below.</p>
+      {% endfor %}
+    </div>
+    <form method="post" action="{% url 'notifications:rule_create' %}" class="mt-4 space-y-2">{% csrf_token %}
+      <div><input type="text" name="name" placeholder="Rule name" required class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></div>
+      <div><select name="trigger" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm">
+        <option value="student_absent">Student Absent</option>
+        <option value="fee_due">Fee Due</option>
+        <option value="fee_received">Fee Received</option>
+        <option value="bus_delayed">Bus Delayed</option>
+        <option value="camera_offline">Camera Offline</option>
+        <option value="staff_absent">Staff Absent</option>
+        <option value="exam_approaching">Exam Approaching</option>
+        <option value="document_expiring">Document Expiring</option>
+        <option value="pending_approval">Pending Approval</option>
+      </select></div>
+      <div><input type="text" name="target" placeholder="parent / staff / security_admin" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"></div>
+      <button class="px-4 py-2 bg-brand-600 text-white rounded-md text-sm">Create Rule</button>
+    </form>
+  </div>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3 text-sm">Recent Notifications</h3>
+  <div class="space-y-1">
+    {% for n in notifications %}
+    <div class="flex justify-between border-b border-slate-100 py-2">
+      <div>
+        <div class="text-sm font-medium">{{ n.subject|default:n.body|truncatewords:8 }}</div>
+        <div class="text-xs text-slate-500">{{ n.get_channel_display }} → {{ n.recipient_label|default:n.recipient.email|default:"" }} · {{ n.sent_at|date:"d M, H:i" }}</div>
+      </div>
+      <span class="text-xs px-2 py-0.5 rounded-full {% if n.delivery_status == 'delivered' %}bg-emerald-100 text-emerald-700{% elif n.delivery_status == 'failed' %}bg-red-100 text-red-700{% else %}bg-slate-100 text-slate-700{% endif %}">{{ n.delivery_status }}</span>
+    </div>
+    {% empty %}
+    <p class="text-sm text-slate-500">No notifications sent yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

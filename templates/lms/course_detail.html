@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block page_title %}{{ course.title }}{% endblock %}
+{% block page_subtitle %}{{ course.subject.name|default:"" }} · {{ course.class_obj.name|default:"Open to all" }}{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 space-y-4">
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Modules & Lessons</h3>
+      <div class="space-y-3">
+        {% for m in modules %}
+        <div class="border-l-2 border-brand-400 pl-3">
+          <div class="font-medium text-slate-800">{{ m.title }}</div>
+          <div class="text-xs text-slate-500 mb-2">Order: {{ m.order }}</div>
+          {% for r in m.resources.all %}
+          <div class="text-xs text-slate-700 ml-3 py-0.5">
+            <span class="font-medium capitalize">{{ r.get_resource_type_display }}</span>: {{ r.title }}
+            {% if r.is_reviewed %}<span class="text-emerald-600 ml-1">✓ reviewed</span>{% else %}<span class="text-amber-600 ml-1">⚠ not reviewed</span>{% endif %}
+          </div>
+          {% empty %}
+          <div class="text-xs text-slate-400 ml-3">No resources yet.</div>
+          {% endfor %}
+        </div>
+        {% empty %}
+        <p class="text-sm text-slate-500">No modules yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Quizzes</h3>
+      <div class="space-y-1">
+        {% for q in quizzes %}
+        <div class="flex justify-between border-b border-slate-100 py-1.5">
+          <div><span class="font-medium text-sm">{{ q.title }}</span> <span class="text-xs text-slate-500">· {{ q.questions.count }} Qs · {{ q.total_marks }} marks</span></div>
+          {% if q.is_published %}<a href="{% url 'lms:quiz_take' q.pk %}" class="text-xs text-brand-600">Take →</a>{% else %}<span class="text-xs text-slate-400">Unpublished</span>{% endif %}
+        </div>
+        {% empty %}
+        <p class="text-sm text-slate-500">No quizzes.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Assignments</h3>
+      <div class="space-y-1">
+        {% for a in assignments %}
+        <div class="border-b border-slate-100 py-1.5 text-sm">
+          <div class="font-medium">{{ a.title }}</div>
+          <div class="text-xs text-slate-500">Due: {{ a.due_date }} · Max marks: {{ a.max_marks }}</div>
+        </div>
+        {% empty %}
+        <p class="text-sm text-slate-500">No assignments.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="space-y-4">
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-2 text-sm">Course Info</h3>
+      <p class="text-sm text-slate-600">{{ course.description|default:"No description." }}</p>
+      <div class="mt-3 text-xs text-slate-500 space-y-1">
+        <div>Enrollments: {{ course.enrollments.count }}</div>
+        <div>Modules: {{ course.modules.count }}</div>
+        <div>Quizzes: {{ course.quizzes.count }}</div>
+      </div>
+    </div>
+    <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+      <div class="text-xs font-medium text-amber-800">AI Learning Assistant</div>
+      <p class="text-xs text-amber-700 mt-1">AI-generated learning content is teacher-reviewed before being distributed to students. Per blueprint.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

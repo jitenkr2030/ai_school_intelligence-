@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Track: {{ bus.registration_number }}{% endblock %}
+{% block page_title %}Tracking: {{ bus.registration_number }}{% endblock %}
+{% block page_subtitle %}{{ bus.model }} · Capacity {{ bus.capacity }}{% endblock %}
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 p-5">
+  <h3 class="font-semibold text-slate-800 mb-3 text-sm">GPS Position History ({{ positions|length }} pings)</h3>
+  <p class="text-xs text-slate-500 mb-3">Latest positions, most recent first.</p>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b"><tr><th class="text-left px-3 py-2">Time</th><th class="text-right px-3 py-2">Lat</th><th class="text-right px-3 py-2">Lng</th><th class="text-right px-3 py-2">Speed</th><th class="text-right px-3 py-2">Distance</th><th class="text-left px-3 py-2">Status</th></tr></thead>
+      <tbody>
+        {% for p in positions %}<tr class="border-b border-slate-100"><td class="px-3 py-2 text-slate-500">{{ p.recorded_at|date:"d M H:i:s" }}</td><td class="px-3 py-2 text-right font-mono text-xs">{{ p.latitude }}</td><td class="px-3 py-2 text-right font-mono text-xs">{{ p.longitude }}</td><td class="px-3 py-2 text-right">{{ p.speed_kmph }}</td><td class="px-3 py-2 text-right">{{ p.distance_from_start_km }} km</td><td class="px-3 py-2">{% if p.is_delayed %}<span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">delayed {{ p.delay_minutes }}m</span>{% endif %}{% if p.is_off_route %}<span class="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700 ml-1">off-route</span>{% endif %}</td></tr>
+        {% empty %}<tr><td colspan="6" class="px-3 py-6 text-center text-slate-500">No GPS positions.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

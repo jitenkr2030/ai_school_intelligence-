@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ school.name }}{% endblock %}
+{% block page_title %}{{ school.name }}{% endblock %}
+{% block page_subtitle %}{{ school.code }} · {{ school.city|default:"" }} · {{ school.get_plan_display }}{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h3 class="font-semibold text-slate-800 mb-3 text-sm">School Profile</h3>
+    <div class="space-y-2 text-sm">
+      <div class="flex justify-between"><span class="text-slate-500">Code</span><span class="font-mono text-xs">{{ school.code }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Email</span><span class="font-medium text-xs">{{ school.email|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Phone</span><span class="font-medium">{{ school.phone|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">City/State</span><span class="font-medium">{{ school.city|default:"-" }}, {{ school.state|default:"" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Affiliation</span><span class="font-medium">{{ school.affiliation|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">UDISE</span><span class="font-medium text-xs">{{ school.udise_code|default:"-" }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Plan</span><span class="font-medium">{{ school.get_plan_display }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Status</span><span class="font-medium">{{ school.get_status_display }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Max Students</span><span class="font-medium">{{ school.max_students }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Created</span><span class="font-medium">{{ school.created_at|date:"d M Y" }}</span></div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-2 space-y-4">
+    <div class="grid grid-cols-2 gap-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Students</div><div class="text-2xl font-semibold text-brand-600">{{ students_count }}</div></div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500 uppercase">Users</div><div class="text-2xl font-semibold text-slate-800">{{ users_count }}</div></div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">Tenant Actions</h3>
+      <form method="post" class="flex flex-wrap gap-2">{% csrf_token %}
+        <button name="action" value="view_as" class="px-4 py-2 bg-brand-600 text-white rounded-md text-sm hover:bg-brand-700">View as this school</button>
+        {% if school.status != "active" %}<button name="action" value="activate" class="px-4 py-2 bg-emerald-100 text-emerald-700 rounded-md text-sm">Activate</button>{% endif %}
+        {% if school.status != "suspended" %}<button name="action" value="suspend" class="px-4 py-2 bg-red-100 text-red-700 rounded-md text-sm" onclick="return confirm('Suspend this school?')">Suspend</button>{% endif %}
+      </form>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-800 mb-3 text-sm">SaaS Invoices</h3>
+      <div class="space-y-2">
+        {% for inv in invoices %}
+        <div class="flex justify-between text-sm border-b border-slate-100 py-1.5">
+          <div><span class="font-mono text-xs">{{ inv.invoice_number }}</span> <span class="text-slate-500 text-xs">· {{ inv.issue_date }} · {{ inv.plan_name }}</span></div>
+          <span class="font-semibold">₹{{ inv.total_amount|floatformat:0 }}</span>
+        </div>
+        {% empty %}
+        <p class="text-sm text-slate-500">No SaaS invoices yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
